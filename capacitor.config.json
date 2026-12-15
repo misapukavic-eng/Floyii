@@ -1,0 +1,6 @@
+{
+  "appId": "com.floyii.browser",
+  "appName": "Floyii",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
