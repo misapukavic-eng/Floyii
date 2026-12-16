@@ -690,7 +690,7 @@
               <script>
 (function() {
   "use strict";
-
+window.onerror = function(m, s, l, c) { document.body.innerHTML = '<pre style="color:#fff;background:#000;padding:16px;font-size:13px;position:fixed;inset:0;z-index:99999;overflow:auto;">' + m + '\nСтрока: ' + l + '\nФайл: ' + s + '</pre>'; };
   const splash = document.getElementById("splashScreen");
   if (splash) {
     const hideSplash = () => {
