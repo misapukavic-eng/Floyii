@@ -4,416 +4,1221 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0b1a">
-<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
-<title>Floyii Browser</title>
+<title>Floyii</title>
 <style>
 :root {
-    --bg:#0d0b1a; --bg-2:#14122a; --bg-3:#1c1938; --bg-hover:#262246;
+    --bg:#0a0814; --bg-2:#12102a; --bg-3:#1a1838; --bg-hover:#262246;
     --border:#2a2650; --text:#e4e2f0; --text-dim:#8a87a8; --text-mute:#5a5778;
     --accent:#8b5cf6; --accent-dim:#6d4bd1; --danger:#e85d75; --ok:#5ec28a;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; outline: none; }
-body { 
+html, body { 
     background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; 
-    height: 100vh; overflow: hidden; display: flex; flex-direction: column; font-size: 14px;
+    height: 100vh; overflow: hidden; font-size: 14px;
 }
 
 /* SPLASH SCREEN */
 #splash {
-    position: fixed; inset: 0; background: #0d0b1a; z-index: 9999;
+    position: fixed; inset: 0; background: #0a0814; z-index: 9999;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.9s ease;
 }
 #splash.hide { opacity: 0; pointer-events: none; }
-.logo-box {
-    width: 80px; height: 80px; background: #1c1938; border-radius: 20px;
-    display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
-    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+.splash-logo {
+    width: 120px; height: 120px; background: linear-gradient(135deg, #1a1838, #262246);
+    border-radius: 28px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4);
+    position: relative; margin-bottom: 30px;
 }
-.logo-box svg { width: 50px; height: 50px; }
-.loader { width: 120px; height: 4px; background: #1c1938; border-radius: 2px; overflow: hidden; margin-top: 20px; }
-.loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #8b5cf6, #5ec28a); animation: load 2s ease forwards; }
+.splash-logo::before {
+    content: 'F'; font-size: 60px; font-weight: 700; color: var(--accent);
+}
+.splash-logo::after {
+    content: ''; position: absolute; bottom: 25px; right: 25px;
+    width: 16px; height: 16px; background: var(--ok); border-radius: 50%;
+}
+.splash-title { font-size: 42px; font-weight: 700; color: var(--text); letter-spacing: -1px; margin-bottom: 8px; }
+.splash-sub { font-size: 14px; color: var(--text-mute); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 40px; }
+.splash-loader { width: 180px; height: 4px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
+.splash-loader-bar { 
+    height: 100%; width: 0%; 
+    background: linear-gradient(90deg, var(--accent), var(--ok)); 
+    animation: load 2s ease forwards; 
+}
 @keyframes load { to { width: 100%; } }
 
-/* UI LAYOUT */
-#app { display: flex; flex-direction: column; height: 100%; position: relative; }
-header {
-    display: flex; align-items: center; gap: 8px; padding: 10px; 
-    background: var(--bg-3); border-bottom: 1px solid var(--border);
+/* MAIN APP */
+#app { display: flex; flex-direction: column; height: 100vh; position: relative; }
+
+/* TOP BAR */
+#topBar {
+    display: flex; align-items: center; gap: 8px; padding: 10px;
+    background: var(--bg-2); border-bottom: 1px solid var(--border);
     padding-top: calc(10px + var(--safe-top));
 }
-.url-bar {
-    flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 20px;
-    padding: 8px 15px; color: var(--text); font-size: 15px; display: flex; align-items: center;
+#urlWrap {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    background: var(--bg-3); border-radius: 24px; padding: 10px 14px;
+    border: 1px solid var(--border);
 }
-.url-bar input { background: transparent; border: none; color: inherit; width: 100%; font-size: 15px; }
-.btn-icon {
-    background: transparent; border: none; color: var(--text-dim); font-size: 18px; 
-    padding: 8px; border-radius: 10px; cursor: pointer;
+#urlWrap::before {
+    content: ''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
 }
-.btn-icon:active { background: var(--bg-hover); transform: scale(0.9); }
+#urlBar {
+    flex: 1; background: transparent; border: none; color: var(--text);
+    font-size: 15px;
+}
+#urlBar::placeholder { color: var(--text-mute); }
+.url-btn {
+    background: transparent; border: none; color: var(--text-dim);
+    font-size: 18px; padding: 6px; cursor: pointer; border-radius: 8px;
+}
+.url-btn:active { background: var(--bg-hover); }
+#btnTabs {
+    background: var(--bg-3); border: 1px solid var(--border);
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: var(--text);
+    position: relative; cursor: pointer;
+}
+#tabCount {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--accent); color: #fff;
+    width: 20px; height: 20px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+}
 
-/* CONTENT AREA */
-#content { flex: 1; position: relative; overflow: hidden; background: #fff; }
-iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
-#start-page {
-    position: absolute; inset: 0; background: var(--bg); overflow-y: auto;
-    display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
-    z-index: 10; transition: opacity 0.3s;
+/* CONTENT */
+#content { flex: 1; position: relative; overflow: hidden; }
+#startPage {
+    position: absolute; inset: 0; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px 100px; overflow-y: auto;
 }
-#start-page.hidden { opacity: 0; pointer-events: none; }
-
-/* SHORTCUTS & START PAGE */
+#startPage.hidden { display: none; }
 .brand { text-align: center; margin-bottom: 30px; }
-.brand h1 { font-size: 32px; letter-spacing: -1px; margin-bottom: 5px; }
-.brand p { color: var(--text-mute); font-size: 12px; }
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; width: 100%; max-width: 400px; }
-.shortcut {
-    display: flex; flex-direction: column; align-items: center; gap: 8px; 
-    background: var(--bg-3); padding: 15px 5px; border-radius: 16px; border: 1px solid var(--border);
-    cursor: pointer; transition: 0.2s;
+.brand-logo {
+    width: 80px; height: 80px; background: var(--bg-3);
+    border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 15px; position: relative; border: 1px solid var(--border);
 }
-.shortcut:active { transform: scale(0.95); background: var(--bg-hover); }
-.shortcut .icon { font-size: 24px; }
-.shortcut .name { font-size: 11px; color: var(--text-dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.brand-logo::before {
+    content: 'F'; font-size: 40px; font-weight: 700; color: var(--accent);
+}
+.brand-logo::after {
+    content: ''; position: absolute; bottom: 15px; right: 15px;
+    width: 12px; height: 12px; background: var(--ok); border-radius: 50%;
+}
+.brand h1 { font-size: 36px; font-weight: 700; letter-spacing: -1px; margin-bottom: 5px; }
+.brand p { color: var(--text-mute); font-size: 13px; }
 
-/* MODALS & CHAT */
+#startSearch {
+    width: 100%; max-width: 500px; background: var(--bg-3);
+    border: 1px solid var(--border); border-radius: 28px;
+    padding: 16px 24px; font-size: 16px; color: var(--text);
+    margin-bottom: 30px;
+}
+#startSearch::placeholder { color: var(--text-mute); }
+
+/* SHORTCUTS GRID */
+.shortcuts { 
+    display: grid; grid-template-columns: repeat(4, 1fr); 
+    gap: 16px; width: 100%; max-width: 400px; 
+}
+.shortcut {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    cursor: pointer; position: relative;
+}
+.shortcut .icon {
+    width: 70px; height: 70px; background: var(--bg-3);
+    border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; color: var(--text);
+    border: 1px solid var(--border); transition: 0.2s;
+}
+.shortcut:active .icon { transform: scale(0.95); background: var(--bg-hover); }
+.shortcut .label { font-size: 12px; color: var(--text-dim); text-align: center; }
+.shortcut.add-new .icon { 
+    background: transparent; border: 2px dashed var(--border); 
+    color: var(--text-dim); font-size: 32px; 
+}
+.shortcut .sc-del {
+    position: absolute; top: -4px; right: -4px;
+    width: 22px; height: 22px; background: var(--danger);
+    border-radius: 50%; display: none; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; border: none; cursor: pointer;
+}
+.shortcut:hover .sc-del { display: flex; }
+
+/* IFRAME */
+#browserFrame {
+    width: 100%; height: 100%; border: none; display: none;
+    background: #fff;
+}
+
+/* FAB BUTTONS */
+#fabGroup {
+    position: fixed; right: 20px; bottom: calc(30px + var(--safe-bottom));
+    display: flex; flex-direction: column; gap: 12px; z-index: 50;
+}
+.fab {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--bg-3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: var(--text); cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5); transition: 0.2s;
+}
+.fab:active { transform: scale(0.9); }
+.fab.profile { 
+    background: var(--bg-3); border: 2px solid var(--accent); 
+    color: #4a90e2; font-size: 26px;
+}
+
+/* MODAL OVERLAY */
 .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100;
-    display: flex; align-items: flex-end; justify-content: center;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 100; display: flex; align-items: flex-end; justify-content: center;
     opacity: 0; pointer-events: none; transition: 0.3s;
 }
 .modal-overlay.active { opacity: 1; pointer-events: auto; }
 .modal {
-    background: var(--bg-2); width: 100%; max-height: 85vh; border-radius: 24px 24px 0 0;
-    padding: 20px; padding-bottom: calc(20px + var(--safe-bottom));
+    background: var(--bg-2); width: 100%; max-height: 90vh;
+    border-radius: 24px 24px 0 0; padding: 20px;
+    padding-bottom: calc(20px + var(--safe-bottom));
     transform: translateY(100%); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    display: flex; flex-direction: column; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
 }
 .modal-overlay.active .modal { transform: translateY(0); }
-.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.modal-head h2 { font-size: 18px; }
-.close-btn { background: none; border: none; color: var(--text-dim); font-size: 24px; cursor: pointer; }
+.modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { font-size: 20px; font-weight: 600; }
+.close-btn {
+    background: none; border: none; color: var(--text-dim);
+    font-size: 28px; cursor: pointer; padding: 4px;
+}
+.modal-handle {
+    width: 40px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 15px;
+}
 
-/* CHAT STYLES */
-.chat-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; min-height: 200px; }
-.msg { padding: 10px 14px; border-radius: 16px; max-width: 85%; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
-.msg.user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-.msg.ai { background: var(--bg-3); color: var(--text); align-self: flex-start; border: 1px solid var(--border); }
-.chat-input-row { display: flex; gap: 10px; }
-.chat-input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 10px 15px; color: var(--text); }
-.send-btn { background: var(--accent); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+/* SETTINGS SECTIONS */
+.settings-section {
+    background: var(--bg-3); border-radius: 16px;
+    padding: 16px; margin-bottom: 16px;
+    border: 1px solid var(--border);
+}
+.section-title {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { flex: 1; }
+.setting-name { font-size: 15px; color: var(--text); margin-bottom: 2px; }
+.setting-desc { font-size: 12px; color: var(--text-mute); }
 
-/* SETTINGS & PROFILE SIMPLE */
-.setting-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid var(--border); align-items: center; }
-.toggle { width: 44px; height: 24px; background: var(--bg-3); border-radius: 12px; position: relative; border: 1px solid var(--border); transition: 0.3s; }
+/* TOGGLE */
+.toggle {
+    width: 48px; height: 26px; background: var(--bg);
+    border-radius: 13px; position: relative; cursor: pointer;
+    border: 1px solid var(--border); transition: 0.3s;
+}
 .toggle.on { background: var(--accent); border-color: var(--accent); }
-.toggle::after { content:''; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: 0.3s; }
-.toggle.on::after { left: 22px; }
-.theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
-.color-box { height: 40px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
-.color-box.active { border-color: var(--accent); }
+.toggle::after {
+    content: ''; position: absolute; left: 2px; top: 2px;
+    width: 20px; height: 20px; background: #fff; border-radius: 50%;
+    transition: 0.3s;
+}
+.toggle.on::after { left: 24px; }
 
-/* FAB */
-.fab-group { position: fixed; bottom: calc(20px + var(--safe-bottom)); right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
-.fab { width: 50px; height: 50px; border-radius: 50%; background: var(--bg-3); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); cursor: pointer; }
-.fab.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* THEME GRID */
+.theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.theme-swatch {
+    aspect-ratio: 1; border-radius: 12px; cursor: pointer;
+    border: 2px solid transparent; overflow: hidden;
+    display: flex;
+}
+.theme-swatch.active { border-color: var(--accent); }
+.theme-swatch > div { flex: 1; }
+
+/* SEASON GRID */
+.season-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.season-btn {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text); transition: 0.2s;
+}
+.season-btn.active { border-color: var(--accent); background: var(--bg-hover); }
+.season-icon { font-size: 28px; }
+.season-name { font-size: 11px; color: var(--text-dim); }
+
+/* COLOR ROW */
+.color-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.color-row:last-child { border-bottom: none; }
+.color-row label { font-size: 15px; color: var(--text); }
+.color-row input[type="color"] {
+    width: 50px; height: 36px; border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; background: transparent;
+}
+
+/* SLIDER */
+.slider-row { padding: 12px 0; }
+.slider-label {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+}
+.slider-label span { font-size: 15px; color: var(--text); }
+.slider-label .val { color: var(--accent); font-weight: 600; }
+input[type="range"] {
+    width: 100%; accent-color: var(--accent); height: 6px;
+}
+
+/* PRESETS */
+.presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset-btn {
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    color: var(--text); cursor: pointer; transition: 0.2s;
+}
+.preset-btn:active { background: var(--bg-hover); }
+.preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* APPLY BUTTON */
+.apply-btn {
+    width: 100%; background: var(--accent); color: #fff;
+    border: none; padding: 16px; border-radius: 14px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    margin-top: 10px;
+}
+.apply-btn:active { opacity: 0.9; }
+
+/* PROFILE CARD */
+.profile-card {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 20px; padding: 30px; text-align: center;
+    margin-bottom: 20px; position: relative; overflow: hidden;
+}
+.profile-avatar {
+    width: 90px; height: 90px; background: var(--bg-2);
+    border-radius: 50%; margin: 0 auto 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px; border: 3px solid var(--bg-3);
+}
+.profile-name { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.profile-status { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+/* AUTH BUTTONS */
+.auth-btn {
+    width: 100%; padding: 16px; border-radius: 14px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    margin-bottom: 10px; display: flex; align-items: center;
+    justify-content: center; gap: 10px; border: none;
+}
+.auth-google { background: #fff; color: #333; }
+.auth-apple { background: #000; color: #fff; }
+.auth-guest { background: var(--bg-3); color: var(--text); border: 1px solid var(--border); }
+
+/* PROFILE ACTIONS */
+.profile-actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-bottom: 20px;
+}
+.action-btn {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text); transition: 0.2s;
+}
+.action-btn:active { background: var(--bg-hover); }
+.action-icon { font-size: 22px; }
+.action-label { font-size: 11px; color: var(--text-dim); }
+
+/* STATS */
+.stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 20px;
+}
+.stat {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; text-align: center;
+}
+.stat-num { font-size: 28px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+
+/* MENU LIST */
+.menu-list { display: flex; flex-direction: column; gap: 8px; }
+.menu-item {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text); transition: 0.2s;
+}
+.menu-item:active { background: var(--bg-hover); }
+.menu-icon { font-size: 20px; width: 30px; text-align: center; }
+.menu-item.danger { color: var(--danger); }
+
+/* EDITOR */
+.editor-section { margin-bottom: 20px; }
+.editor-label {
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+}
+.editor-input {
+    width: 100%; background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; font-size: 15px; color: var(--text);
+}
+.prefix-grid {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.prefix-btn {
+    background: var(--bg-3); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    color: var(--text); cursor: pointer; transition: 0.2s;
+}
+.prefix-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* FONT GRID */
+.font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.font-btn {
+    background: var(--bg-3); border: 2px solid var(--border);
+    border-radius: 12px; padding: 16px; cursor: pointer;
+    text-align: center; transition: 0.2s;
+}
+.font-btn.active { border-color: var(--accent); }
+.font-preview { font-size: 20px; margin-bottom: 4px; }
+.font-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+
+/* CHAT */
+.chat-area {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 10px; margin-bottom: 15px; min-height: 200px; max-height: 50vh;
+}
+.msg {
+    padding: 12px 16px; border-radius: 18px; max-width: 85%;
+    font-size: 14px; line-height: 1.4; word-wrap: break-word;
+}
+.msg.user {
+    background: var(--accent); color: #fff; align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+.msg.ai {
+    background: var(--bg-3); color: var(--text); align-self: flex-start;
+    border: 1px solid var(--border); border-bottom-left-radius: 4px;
+}
+.chat-input-row { display: flex; gap: 10px; }
+.chat-input {
+    flex: 1; background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 24px; padding: 12px 18px; color: var(--text); font-size: 14px;
+}
+.send-btn {
+    background: var(--accent); border: none; color: #fff;
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    font-size: 18px;
+}
+
+/* TOAST */
+#toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-3); color: var(--text); padding: 12px 20px;
+    border-radius: 12px; font-size: 13px; z-index: 200;
+    opacity: 0; transition: 0.3s; pointer-events: none;
+    border: 1px solid var(--border);
+}
+#toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-  <!-- SPLASH -->
+    <!-- SPLASH SCREEN -->
 <div id="splash">
-    <div class="logo-box">
-        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1c1938"/><path d="M20 18h24v8H28v8h14v8H28v14h-8V18z" fill="#8b5cf6"/><circle cx="44" cy="44" r="6" fill="#5ec28a"/></svg>
-    </div>
-    <h2 style="color:#e4e2f0; font-size:24px; letter-spacing:-1px;">Floyii</h2>
-    <div class="loader"><div class="loader-bar"></div></div>
+    <div class="splash-logo"></div>
+    <div class="splash-title">Floyii</div>
+    <div class="splash-sub">БРАУЗЕР</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
 </div>
 
 <!-- MAIN APP -->
 <div id="app">
-    <header>
-        <div class="url-bar">
-            <span style="margin-right:8px; font-size:12px;">🔒</span>
-            <input type="text" id="urlInput" placeholder="Поиск или адрес сайта...">
+    <div id="topBar">
+        <div id="urlWrap">
+            <input type="text" id="urlBar" placeholder="Поиск, адрес или вопрос">
+            <button class="url-btn" id="btnVoice">🎤</button>
+            <button class="url-btn" id="btnCamera">📷</button>
+            <button class="url-btn" id="btnIntellect">✨</button>
+            <button class="url-btn" id="btnBookmark">☆</button>
         </div>
-        <button class="btn-icon" onclick="toggleModal('chatModal')">✨</button>
-        <button class="btn-icon" onclick="toggleModal('settingsModal')">⚙️</button>
-    </header>
+        <button id="btnTabs">
+            <span id="tabCount">1</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+    </div>
 
     <div id="content">
-        <!-- START PAGE -->
-        <div id="start-page">
+        <div id="startPage">
+            <div id="seasonBg"></div>
             <div class="brand">
+                <div class="brand-logo"></div>
                 <h1>Floyii</h1>
-                <p>Быстрый. Умный. Твой.</p>
+                <p>браузер</p>
             </div>
-            <div class="grid" id="shortcutsGrid"></div>
+            <input type="text" id="startSearch" placeholder="Поиск, адрес или спроси Floyii Intellect...">
+            <div class="shortcuts" id="shortcutsGrid"></div>
         </div>
-        <!-- IFRAME -->
         <iframe id="browserFrame" src="about:blank" sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
     </div>
 </div>
 
-<!-- FLOATING ACTION BUTTONS -->
-<div class="fab-group">
-    <button class="fab primary" onclick="toggleModal('profileModal')">👤</button>
-</div>
-
-<!-- MODAL: CHAT (INTELLECT) -->
-<div class="modal-overlay" id="chatModal">
-    <div class="modal" style="height: 70vh;">
-        <div class="modal-head">
-            <h2>Floyii Intellect</h2>
-            <button class="close-btn" onclick="toggleModal('chatModal')">×</button>
-        </div>
-        <div class="chat-area" id="chatHistory">
-            <div class="msg ai">Привет! Я твой ИИ-помощник. Чем могу помочь?</div>
-        </div>
-        <div class="chat-input-row">
-            <input type="text" class="chat-input" id="chatInput" placeholder="Спроси что-нибудь...">
-            <button class="send-btn" onclick="sendChat()">➤</button>
-        </div>
-    </div>
+<!-- FAB BUTTONS -->
+<div id="fabGroup">
+    <button class="fab" id="settingsFab">⚙</button>
+    <button class="fab profile" id="profileFab">👤</button>
 </div>
 
 <!-- MODAL: SETTINGS -->
 <div class="modal-overlay" id="settingsModal">
     <div class="modal">
+        <div class="modal-handle"></div>
         <div class="modal-head">
             <h2>Настройки</h2>
-            <button class="close-btn" onclick="toggleModal('settingsModal')">×</button>
+            <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
         </div>
-        <div class="setting-row">
-            <span>Темная тема (всегда)</span>
-            <div class="toggle on"></div>
+        
+        <div class="settings-section">
+            <div class="section-title">🎨 ОФОРМЛЕНИЕ</div>
+            <div class="theme-grid" id="themeGrid">
+                <div class="theme-swatch active" data-theme="violet"><div style="background:#0a0814"></div><div style="background:#8b5cf6"></div></div>
+                <div class="theme-swatch" data-theme="midnight"><div style="background:#0a0e1a"></div><div style="background:#4a7fd6"></div></div>
+                <div class="theme-swatch" data-theme="nord"><div style="background:#2e3440"></div><div style="background:#88c0d0"></div></div>
+                <div class="theme-swatch" data-theme="mono"><div style="background:#111"></div><div style="background:#aaa"></div></div>
+                <div class="theme-swatch" data-theme="sepia"><div style="background:#2a211a"></div><div style="background:#c9a26b"></div></div>
+            </div>
         </div>
-        <div style="margin-top:10px; font-size:12px; color:var(--text-mute);">Выберите акцент:</div>
-        <div class="theme-grid">
-            <div class="color-box active" style="background:#8b5cf6" onclick="setTheme('#8b5cf6', this)"></div>
-            <div class="color-box" style="background:#3b82f6" onclick="setTheme('#3b82f6', this)"></div>
-            <div class="color-box" style="background:#10b981" onclick="setTheme('#10b981', this)"></div>
-            <div class="color-box" style="background:#f59e0b" onclick="setTheme('#f59e0b', this)"></div>
+
+        <div class="settings-section">
+            <div class="section-title">🌸 СЕЗОНЫ</div>
+            <div class="season-grid" id="seasonGrid">
+                <div class="season-btn" data-season="winter"><div class="season-icon">❄</div><div class="season-name">Зима</div></div>
+                <div class="season-btn" data-season="spring"><div class="season-icon">🌸</div><div class="season-name">Весна</div></div>
+                <div class="season-btn" data-season="summer"><div class="season-icon">☀</div><div class="season-name">Лето</div></div>
+                <div class="season-btn" data-season="autumn"><div class="season-icon">🍂</div><div class="season-name">Осень</div></div>
+            </div>
         </div>
-        <div class="setting-row" style="margin-top:20px;">
-            <span>Очистить историю</span>
-            <button class="btn-icon" style="color:var(--danger)" onclick="clearData()">🗑️</button>
+
+        <div class="settings-section">
+            <div class="section-title">🎨 ЦВЕТА</div>
+            <div class="color-row"><label>Акцент</label><input type="color" id="accentColor" value="#8b5cf6"></div>
+            <div class="color-row"><label>Фон</label><input type="color" id="bgColor" value="#0a0814"></div>
+            <div class="color-row"><label>Текст</label><input type="color" id="textColor" value="#e4e2f0"></div>
+            <div class="slider-row">
+                <div class="slider-label"><span>Размер шрифта</span><span class="val" id="fontSizeVal">14</span><span>px</span></div>
+                <input type="range" id="fontSize" min="11" max="20" value="14">
+            </div>
         </div>
+
+        <div class="settings-section">
+            <div class="section-title">🎬 ПРОИЗВОДИТЕЛЬНОСТЬ</div>
+            <div class="slider-row">
+                <div class="slider-label"><span>Ограничение FPS</span><span class="val" id="fpsLimitVal">60</span></div>
+                <input type="range" id="fpsLimit" min="15" max="144" step="1" value="60">
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Счётчик FPS</div><div class="setting-desc">Показывать кадры в секунду</div></div>
+                <div class="toggle" id="toggleFps"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Плавные анимации</div><div class="setting-desc">Отключи для старых ПК</div></div>
+                <div class="toggle on" id="toggleAnimations"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Аппаратное ускорение</div><div class="setting-desc">GPU для рендера</div></div>
+                <div class="toggle on" id="toggleGpu"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">⚡ СКОРОСТЬ</div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Мгновенный переход</div><div class="setting-desc">Без прогресс-бара</div></div>
+                <div class="toggle" id="toggleInstant"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Блокировка рекламы</div><div class="setting-desc">Скрывать рекламные элементы</div></div>
+                <div class="toggle" id="toggleAdblock"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Предзагрузка ссылок</div><div class="setting-desc">Грузить популярные сайты заранее</div></div>
+                <div class="toggle" id="togglePrefetch"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Кэш страниц</div><div class="setting-desc">Хранить локально посещённые страницы</div></div>
+                <div class="toggle on" id="toggleCache"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">🧹 ОПТИМИЗАЦИЯ</div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Режим для старых ПК</div><div class="setting-desc">Отключает анимации, снег, эффекты</div></div>
+                <div class="toggle" id="toggleOldPc"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Без изображений</div><div class="setting-desc">Только текст</div></div>
+                <div class="toggle" id="toggleNoImages"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Без JavaScript</div><div class="setting-desc">Максимальная экономия</div></div>
+                <div class="toggle" id="toggleNoJs"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Экономия памяти</div><div class="setting-desc">Закрывать старые вкладки</div></div>
+                <div class="toggle" id="toggleMemory"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Компактный режим</div><div class="setting-desc">Меньше панели</div></div>
+                <div class="toggle" id="toggleCompact"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">🔒 ПРИВАТНОСТЬ И СЕТЬ</div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Не сохранять историю</div><div class="setting-desc">Забывать переходы</div></div>
+                <div class="toggle" id="toggleNoHistory"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Свайпы назад/вперёд</div><div class="setting-desc">Жесты на экране</div></div>
+                <div class="toggle on" id="toggleGestures"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Показывать плитки</div><div class="setting-desc">Быстрые ссылки на старте</div></div>
+                <div class="toggle on" id="toggleShortcuts"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Подсказки при вводе</div><div class="setting-desc">История + закладки + ИИ</div></div>
+                <div class="toggle on" id="toggleSuggestions"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">DNS over HTTPS</div><div class="setting-desc">Безопасный DNS</div></div>
+                <div class="toggle on" id="toggleDoh"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">🤖 FLOYII INTELLECT</div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">ИИ-помощник</div><div class="setting-desc">Встроенный ИИ в поиске</div></div>
+                <div class="toggle on" id="toggleAi"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Голосовой ввод</div><div class="setting-desc">Web Speech API</div></div>
+                <div class="toggle on" id="toggleVoice"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Поиск по камере</div><div class="setting-desc">Анализ фото и видео</div></div>
+                <div class="toggle on" id="toggleCamera"></div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label"><div class="setting-name">Авто-ответы ИИ</div><div class="setting-desc">Отвечать в чате автоматически</div></div>
+                <div class="toggle on" id="toggleAutoAi"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">🎯 ПРЕСЕТЫ</div>
+            <div class="presets">
+                <button class="preset-btn" data-preset="fast">Быстрый</button>
+                <button class="preset-btn" data-preset="balanced">Баланс</button>
+                <button class="preset-btn" data-preset="oldpc">Старый ПК</button>
+                <button class="preset-btn" data-preset="text">Только текст</button>
+            </div>
+        </div>
+
+        <button class="apply-btn" id="applySettings">Применить</button>
     </div>
 </div>
 
 <!-- MODAL: PROFILE -->
 <div class="modal-overlay" id="profileModal">
     <div class="modal">
+        <div class="modal-handle"></div>
         <div class="modal-head">
             <h2>Профиль</h2>
-            <button class="close-btn" onclick="toggleModal('profileModal')">×</button>
+            <button class="close-btn" onclick="closeModal('profileModal')">×</button>
         </div>
-        <div style="text-align:center; padding:20px 0;">
-            <div style="width:80px; height:80px; background:var(--bg-3); border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; font-size:30px; border:2px solid var(--border);" id="avatarDisplay">👤</div>
-            <h3 id="userName">Гость</h3>
-            <p style="color:var(--text-mute); font-size:12px; margin-top:5px;">Локальный режим</p>
+        <div id="profileContent"></div>
+    </div>
+</div>
+
+<!-- MODAL: CHAT -->
+<div class="modal-overlay" id="chatModal">
+    <div class="modal" style="height: 70vh;">
+        <div class="modal-handle"></div>
+        <div class="modal-head">
+            <h2>Floyii Intellect</h2>
+            <button class="close-btn" onclick="closeModal('chatModal')">×</button>
         </div>
-        <div class="setting-row">
-            <span>Изменить имя</span>
-            <button class="btn-icon" onclick="editName()">✏️</button>
+        <div class="chat-area" id="chatHistory">
+            <div class="msg ai">Привет! Я Floyii Intellect — твой ИИ-помощник. Спроси что-нибудь!</div>
+        </div>
+        <div class="chat-input-row">
+            <button class="url-btn" id="chatVoice">🎤</button>
+            <input type="text" class="chat-input" id="chatInput" placeholder="Спроси что-нибудь...">
+            <button class="send-btn" id="chatSend">➤</button>
         </div>
     </div>
 </div>
+
+<!-- MODAL: CAMERA -->
+<div class="modal-overlay" id="cameraModal">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-head">
+            <h2>Поиск по камере</h2>
+            <button class="close-btn" onclick="closeModal('cameraModal')">×</button>
+        </div>
+        <div id="cameraPreview" style="width:100%; aspect-ratio:1; background:var(--bg-3); border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--text-mute); font-size:14px; overflow:hidden; position:relative; margin-bottom:15px;">
+            <video id="cameraVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none; border-radius:14px;"></video>
+            <div id="cameraPlaceholder">Нажмите «Открыть камеру»</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button class="auth-btn auth-google" id="cameraOpen" style="margin:0; flex:1;">📷 Открыть камеру</button>
+            <button class="auth-btn auth-guest" id="cameraSnap" style="margin:0; flex:1;">📸 Снять</button>
+        </div>
+        <input type="file" id="cameraUpload" accept="image/*" capture="environment" style="display:none">
+        <label class="auth-btn auth-guest" for="cameraUpload" style="margin:0;">🖼 Выбрать фото из галереи</label>
+        <div id="cameraResult" style="margin-top:12px; color:var(--text-dim); font-size:13px; text-align:center;"></div>
+    </div>
+</div>
+
+<!-- MODAL: ADD SHORTCUT -->
+<div class="modal-overlay" id="addShortcutModal">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-head">
+            <h2>Добавить ярлык</h2>
+            <button class="close-btn" onclick="closeModal('addShortcutModal')">×</button>
+        </div>
+        <div class="editor-section">
+            <div class="editor-label">Название</div>
+            <input type="text" class="editor-input" id="scName" maxlength="20" placeholder="Например: YouTube">
+        </div>
+        <div class="editor-section">
+            <div class="editor-label">URL</div>
+            <input type="text" class="editor-input" id="scUrl" maxlength="200" placeholder="youtube.com или https://youtube.com">
+        </div>
+        <div class="editor-section">
+            <div class="editor-label">Иконка (эмодзи или буква)</div>
+            <input type="text" class="editor-input" id="scIcon" maxlength="4" placeholder="▶ или Y">
+        </div>
+        <button class="apply-btn" id="saveShortcutBtn">Добавить</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
 <script>
-// --- КОНФИГУРАЦИЯ И ДАННЫЕ ---
-const defaultShortcuts = [
-    { name: "Google", url: "https://google.com", icon: "G" },
-    { name: "YouTube", url: "https://youtube.com", icon: "▶" },
-    { name: "VK", url: "https://vk.com", icon: "V" },
-    { name: "Wikipedia", url: "https://ru.wikipedia.org", icon: "W" },
-    { name: "GitHub", url: "https://github.com", icon: "GH" },
-    { name: "Яндекс", url: "https://ya.ru", icon: "Я" },
-    { name: "Telegram", url: "https://web.telegram.org", icon: "TG" },
-    { name: "Добавить", url: "#add", icon: "+" }
+(function() {
+"use strict";
+
+// --- SPLASH ---
+const splash = document.getElementById('splash');
+function hideSplash() {
+    if (splash && !splash.classList.contains('hide')) {
+        splash.classList.add('hide');
+        setTimeout(() => { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 1000);
+    }
+}
+setTimeout(hideSplash, 2000);
+window.addEventListener('load', () => setTimeout(hideSplash, 1500));
+
+// --- УТИЛИТЫ ---
+const $ = id => document.getElementById(id);
+const IS_APK = !!window.Android || !!window.android || !!window.Capacitor;
+
+// --- ЭЛЕМЕНТЫ ---
+const frame = $('browserFrame'), startPage = $('startPage'), urlBar = $('urlBar');
+const startSearch = $('startSearch'), shortcutsGrid = $('shortcutsGrid'), seasonBg = $('seasonBg');
+const tabCount = $('tabCount'), toast = $('toast');
+
+// --- ТЕМЫ ---
+const THEMES = {
+    violet:{bg:'#0a0814',bg2:'#12102a',bg3:'#1a1838',bgHover:'#262246',border:'#2a2650',text:'#e4e2f0',textDim:'#8a87a8',textMute:'#5a5778',accent:'#8b5cf6',accentDim:'#6d4bd1'},
+    midnight:{bg:'#0a0e1a',bg2:'#0f1424',bg3:'#151b30',bgHover:'#1c2440',border:'#1e2744',text:'#dde3f0',textDim:'#8894b0',textMute:'#5a6888',accent:'#4a7fd6',accentDim:'#3a65ad'},
+    nord:{bg:'#2e3440',bg2:'#333a48',bg3:'#3b4252',bgHover:'#434c5e',border:'#4c566a',text:'#eceff4',textDim:'#a8b1c0',textMute:'#6c7a8c',accent:'#88c0d0',accentDim:'#6da8b8'},
+    mono:{bg:'#111',bg2:'#181818',bg3:'#202020',bgHover:'#2a2a2a',border:'#333',text:'#eee',textDim:'#999',textMute:'#666',accent:'#aaa',accentDim:'#888'},
+    sepia:{bg:'#2a211a',bg2:'#30261e',bg3:'#382c23',bgHover:'#44362b',border:'#4a3b2f',text:'#f0e6d8',textDim:'#b8a48c',textMute:'#7a6b5a',accent:'#c9a26b',accentDim:'#a8854f'}
+};
+const SEASONS = {
+    winter:{bg:'#0a1220',bg2:'#0f1a2e',bg3:'#14233d',bgHover:'#1c3050',border:'#274568',text:'#e6f0fa',textDim:'#8aa5c4',textMute:'#557094',accent:'#5eb3e4',accentDim:'#3f8cc0'},
+    spring:{bg:'#141a14',bg2:'#1a231a',bg3:'#202c1e',bgHover:'#2a3a26',border:'#334a2e',text:'#e8f0e0',textDim:'#9ab08c',textMute:'#6a7e5e',accent:'#f472b6',accentDim:'#c45a94'},
+    summer:{bg:'#1a1408',bg2:'#241b0c',bg3:'#2e2310',bgHover:'#3d2f16',border:'#4a3a1c',text:'#f8f0dc',textDim:'#c4a878',textMute:'#8a7450',accent:'#f59e0b',accentDim:'#c47f08'},
+    autumn:{bg:'#1a1008',bg2:'#24150a',bg3:'#2e1b0e',bgHover:'#3d2412',border:'#4a2c16',text:'#f4e4d4',textDim:'#c4a08a',textMute:'#8a6a54',accent:'#ea580c',accentDim:'#b84408'}
+};
+const AVATARS = ["😊","😎","🦊","🐱","🐶","🦁","🐼","🐸","🦄","🐧","🐵","🐨","🌟","🔥","💎","🎮","🎨","🚀","🌙","☀","❄","🌸","🍀","🎯"];
+const PREFIXES = ["","VIP","PRO","★","✦","⚡","👑","🚀","🔥","💎","MOD","DEV"];
+const FONTS = [
+    {id:"system",label:"СИСТЕМНЫЙ",css:"system-ui"},
+    {id:"serif",label:"SERIF",css:"serif"},
+    {id:"mono",label:"MONO",css:"monospace"},
+    {id:"rounded",label:"ROUNDED",css:"'Arial Rounded MT Bold', sans-serif"},
+    {id:"cursive",label:"CURSIVE",css:"cursive"},
+    {id:"bold",label:"IMPACT",css:"Impact, sans-serif"}
 ];
 
-let shortcuts = JSON.parse(localStorage.getItem('floyii_shortcuts')) || defaultShortcuts;
-let currentUrl = "";
-const frame = document.getElementById('browserFrame');
-const startPage = document.getElementById('start-page');
-const urlInput = document.getElementById('urlInput');
+// --- ХРАНИЛИЩЕ ---
+const defaultShortcuts = [
+    {name:"Wikipedia",url:"https://ru.wikipedia.org",icon:"W"},
+    {name:"GitHub",url:"https://github.com",icon:"G"},
+    {name:"Habr",url:"https://habr.com",icon:"H"},
+    {name:"Яндекс",url:"https://yandex.ru",icon:"Я"},
+    {name:"StackOverflow",url:"https://stackoverflow.com",icon:"S"},
+    {name:"MDN",url:"https://developer.mozilla.org",icon:"M"},
+    {name:"Example",url:"https://example.com",icon:"E"},
+    {name:"W3C",url:"https://www.w3.org",icon:"W3"}
+];
+let shortcuts = [];
+try { const s = localStorage.getItem('floyii_sc'); if (s) shortcuts = JSON.parse(s); } catch(e){}
+if (!Array.isArray(shortcuts) || !shortcuts.length) shortcuts = defaultShortcuts.slice();
+function saveShortcuts(){ try{ localStorage.setItem('floyii_sc', JSON.stringify(shortcuts)); }catch(e){} }
 
-// --- ИНИЦИАЛИЗАЦИЯ ---
-window.onload = function() {
-    setTimeout(() => {
-        document.getElementById('splash').classList.add('hide');
-    }, 1500); // Скрываем сплэш через 1.5 сек
-    renderShortcuts();
-    loadProfile();
+const defaults = {
+    theme:"violet", season:null, accent:"#8b5cf6", bg:"#0a0814", text:"#e4e2f0",
+    fontSize:14, compact:false, animations:true, instant:false, gpu:true, adblock:false,
+    oldPc:false, noImages:false, noJs:false, memory:false, noHistory:false, gestures:true,
+    shortcuts:true, suggestions:true, prefetch:false, cache:true, doh:true,
+    fpsLimit:60, showFps:false, ai:true, voice:true, camera:true, autoAi:true
 };
+let settings = Object.assign({}, defaults);
+try { const s = localStorage.getItem('floyii_v11'); if (s) settings = Object.assign({}, defaults, JSON.parse(s)); } catch(e){}
+function saveSettings(){ try{ localStorage.setItem('floyii_v11', JSON.stringify(settings)); }catch(e){} }
 
-// --- НАВИГАЦИЯ ---
-function navigate(url) {
-    if (!url) return;
-    if (url === "#add") {
-        let name = prompt("Название сайта:");
-        let link = prompt("URL (например, youtube.com):");
-        if (name && link) {
-            if (!link.startsWith('http')) link = 'https://' + link;
-            shortcuts.splice(shortcuts.length - 1, 0, { name, url: link, icon: name[0].toUpperCase() });
-            saveShortcuts();
-            renderShortcuts();
-        }
-        return;
-    }
+let profile = {auth:null, name:"Гость", email:"", avatar:null, avatarType:"emoji", font:"system", prefix:""};
+try { const s = localStorage.getItem('floyii_pf'); if (s) profile = Object.assign({}, profile, JSON.parse(s)); } catch(e){}
+function saveProfile(){ try{ localStorage.setItem('floyii_pf', JSON.stringify(profile)); }catch(e){} }
 
-    if (!url.startsWith('http')) {
-        if (url.includes('.')) url = 'https://' + url;
-        else url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
-    }
+let bookmarks = [];
+try { const s = localStorage.getItem('floyii_bm'); if (s) bookmarks = JSON.parse(s); } catch(e){}
+function saveBookmarks(){ try{ localStorage.setItem('floyii_bm', JSON.stringify(bookmarks)); }catch(e){} }
 
-    currentUrl = url;
-    urlInput.value = url.replace('https://', '').replace('http://', '').replace('www.', '');
-    
-    startPage.classList.add('hidden');
-    frame.src = url;
+let history = [];
+try { const s = localStorage.getItem('floyii_hs'); if (s) history = JSON.parse(s); } catch(e){}
+function saveHistory(){ try{ localStorage.setItem('floyii_hs', JSON.stringify(history.slice(-200))); }catch(e){} }
+
+// --- ТОСТ ---
+function showToast(text){
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-urlInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') navigate(urlInput.value);
-});
+// --- ПРИМЕНЕНИЕ ТЕМЫ ---
+function applyTheme(){
+    const r = document.documentElement.style;
+    let palette = settings.theme ? THEMES[settings.theme] : null;
+    if (settings.season && SEASONS[settings.season]) {
+        palette = Object.assign({}, palette, SEASONS[settings.season]);
+        settings.accent = SEASONS[settings.season].accent;
+        settings.bg = SEASONS[settings.season].bg;
+        settings.text = SEASONS[settings.season].text;
+    }
+    if (palette) {
+        r.setProperty('--bg', palette.bg);
+        r.setProperty('--bg-2', palette.bg2);
+        r.setProperty('--bg-3', palette.bg3);
+        r.setProperty('--bg-hover', palette.bgHover);
+        r.setProperty('--border', palette.border);
+        r.setProperty('--text', palette.text);
+        r.setProperty('--text-dim', palette.textDim);
+        r.setProperty('--text-mute', palette.textMute);
+        r.setProperty('--accent', palette.accent);
+        r.setProperty('--accent-dim', palette.accentDim);
+    }
+    if (settings.accent) r.setProperty('--accent', settings.accent);
+    if (settings.bg) r.setProperty('--bg', settings.bg);
+    if (settings.text) r.setProperty('--text', settings.text);
+    document.body.style.fontSize = settings.fontSize + 'px';
+    renderSeasonFx();
+}
 
-frame.addEventListener('load', () => {
-    try {
-        // Пытаемся получить заголовок, если домен совпадает (CORS)
-        // В APK обычно это работает иначе, но для безопасности оставим try-catch
-    } catch(e) {}
-});
+// --- СЕЗОННЫЕ ЭФФЕКТЫ ---
+function renderSeasonFx(){
+    if (!seasonBg) return;
+    seasonBg.innerHTML = '';
+    if (!settings.season || settings.oldPc || !settings.animations) return;
+    const s = settings.season;
+    const rand = (a,b) => Math.random()*(b-a)+a;
+    const add = (cls, txt, count, dur) => {
+        for (let i=0;i<count;i++){
+            const d = document.createElement('div');
+            d.className = cls; d.textContent = txt;
+            d.style.cssText = `position:absolute;left:${rand(0,100)}%;top:-20px;font-size:${rand(14,24)}px;animation:snowFall ${rand(8,18)}s linear infinite;animation-delay:${rand(-18,0)}s;`;
+            seasonBg.appendChild(d);
+        }
+    };
+    const style = document.createElement('style');
+    style.textContent = `@keyframes snowFall{0%{transform:translateY(-20px) rotate(0);opacity:0;}10%{opacity:.8;}90%{opacity:.8;}100%{transform:translateY(105vh) rotate(360deg);opacity:0;}}`;
+    if (!document.getElementById('seasonKf')) { style.id='seasonKf'; document.head.appendChild(style); }
+    
+    if (s==='winter') add('snowflake','❄',30);
+    else if (s==='spring') add('petal','🌸',25);
+    else if (s==='summer') add('firefly','✦',15);
+    else if (s==='autumn') add('leaf','🍂',25);
+    
+    const deco = document.createElement('div');
+    deco.style.cssText = 'position:absolute;bottom:100px;right:20px;font-size:70px;';
+    deco.textContent = s==='winter'?'⛄':s==='spring'?'🌷':s==='summer'?'☀':'🍄';
+    seasonBg.appendChild(deco);
+}
 
 // --- ЯРЛЫКИ ---
-function renderShortcuts() {
-    const grid = document.getElementById('shortcutsGrid');
-    grid.innerHTML = '';
-    shortcuts.forEach((s, index) => {
+function renderShortcuts(){
+    if (!shortcutsGrid) return;
+    shortcutsGrid.innerHTML = '';
+    shortcuts.forEach((s, i) => {
         const el = document.createElement('div');
         el.className = 'shortcut';
-        el.innerHTML = `<div class="icon">${s.icon}</div><div class="name">${s.name}</div>`;
-        
-        // Долгое нажатие для удаления (кроме кнопки добавить)
-        if (s.url !== '#add') {
-            let timer;
-            el.addEventListener('touchstart', () => { timer = setTimeout(() => deleteShortcut(index), 600); });
-            el.addEventListener('touchend', () => clearTimeout(timer));
-            el.addEventListener('mousedown', () => { timer = setTimeout(() => deleteShortcut(index), 600); });
-            el.addEventListener('mouseup', () => clearTimeout(timer));
-        }
-        
-        el.onclick = () => navigate(s.url);
-        grid.appendChild(el);
+        el.innerHTML = `<div class="icon">${s.icon || (s.name||'?').charAt(0).toUpperCase()}</div><div class="label">${s.name}</div><button class="sc-del" data-i="${i}">×</button>`;
+        el.addEventListener('click', (e) => {
+            if (e.target.classList.contains('sc-del')) {
+                e.stopPropagation();
+                shortcuts.splice(i,1);
+                saveShortcuts(); renderShortcuts();
+                showToast('Ярлык удалён');
+                return;
+            }
+            navigate(s.url);
+        });
+        shortcutsGrid.appendChild(el);
     });
+    const add = document.createElement('div');
+    add.className = 'shortcut add-new';
+    add.innerHTML = '<div class="icon">+</div><div class="label">Добавить</div>';
+    add.addEventListener('click', () => {
+        $('scName').value=''; $('scUrl').value=''; $('scIcon').value='';
+        openModal('addShortcutModal');
+    });
+    shortcutsGrid.appendChild(add);
 }
 
-function deleteShortcut(index) {
-    if(confirm('Удалить ярлык "' + shortcuts[index].name + '"?')) {
-        shortcuts.splice(index, 1);
-        saveShortcuts();
-        renderShortcuts();
+// --- НАВИГАЦИЯ (DuckDuckGo вместо Google!) ---
+function normalize(input){
+    const text = (input||'').trim(); if (!text) return '';
+    if (/^https?:\/\//i.test(text)) return text;
+    if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text)) return 'https://' + text;
+    return 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
+}
+
+function navigate(url){
+    url = normalize(url); if (!url) return;
+    if (startPage) startPage.classList.add('hidden');
+    if (frame) frame.style.display = 'block';
+    if (urlBar) urlBar.value = url.replace(/^https?:\/\//,'').replace(/^www\./,'');
+    if (!profile.auth && !settings.noHistory) {
+        history.push({url, ts:Date.now()});
+        saveHistory();
+    }
+    if (IS_APK && window.Android && window.Android.loadUrl) {
+        window.Android.loadUrl(url);
+    } else {
+        frame.src = url;
     }
 }
 
-function saveShortcuts() {
-    localStorage.setItem('floyii_shortcuts', JSON.stringify(shortcuts));
+if (urlBar) urlBar.addEventListener('keydown', e => {
+    if (e.key==='Enter'){ e.preventDefault(); navigate(urlBar.value); urlBar.blur(); }
+});
+if (startSearch) startSearch.addEventListener('keydown', e => {
+    if (e.key==='Enter'){ e.preventDefault(); const u = normalize(startSearch.value); startSearch.value=''; if (u) navigate(u); }
+});
+    // --- МОДАЛЬНЫЕ ОКНА ---
+function openModal(id){ const m=$(id); if(m) m.classList.add('active'); }
+function closeModal(id){ const m=$(id); if(m) m.classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+    m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('active'); });
+});
+
+// --- КНОПКИ ВЕРХНЕЙ ПАНЕЛИ ---
+if($('settingsFab')) $('settingsFab').addEventListener('click', ()=>{ syncUI(); openModal('settingsModal'); });
+if($('profileFab')) $('profileFab').addEventListener('click', ()=>{ renderProfile(); openModal('profileModal'); });
+if($('btnIntellect')) $('btnIntellect').addEventListener('click', ()=> openModal('chatModal'));
+if($('btnCamera')) $('btnCamera').addEventListener('click', ()=>{ cameraResult.textContent=''; openModal('cameraModal'); });
+if($('btnBookmark')) $('btnBookmark').addEventListener('click', toggleBookmark);
+if($('btnTabs')) $('btnTabs').addEventListener('click', ()=>{ showToast('Вкладка 1 активна'); });
+if($('btnVoice')) $('btnVoice').addEventListener('click', startVoice);
+
+// --- ЗАКЛАДКИ ---
+function toggleBookmark(){
+    const cur = frame && frame.src && frame.src!=='about:blank' ? frame.src : null;
+    if(!cur){ showToast('Нет страницы для закладки'); return; }
+    const i = bookmarks.findIndex(b=>b.url===cur);
+    if(i>=0){ bookmarks.splice(i,1); showToast('Удалено из закладок'); $('btnBookmark').textContent='☆'; $('btnBookmark').classList.remove('active'); }
+    else { bookmarks.push({url:cur, title:cur}); showToast('Добавлено в закладки'); $('btnBookmark').textContent='★'; $('btnBookmark').classList.add('active'); }
+    saveBookmarks();
 }
 
-// --- МОДАЛЬНЫЕ ОКНА ---
-function toggleModal(id) {
-    const modal = document.getElementById(id);
-    if (modal.classList.contains('active')) modal.classList.remove('active');
-    else modal.classList.add('active');
+// --- ГОЛОС ---
+function startVoice(){
+    const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ showToast('Голос не поддерживается'); return; }
+    if(!settings.voice){ showToast('Голосовой ввод отключён'); return; }
+    const r = new SR(); r.lang='ru-RU'; r.interimResults=false;
+    $('btnVoice').textContent='🔴';
+    r.onresult = e=>{ const t=e.results[0][0].transcript; if(urlBar) urlBar.value=t; navigate(t); };
+    r.onerror = ()=> showToast('Ошибка голоса');
+    r.onend = ()=>{ $('btnVoice').textContent='🎤'; };
+    try{ r.start(); }catch(e){ showToast('Не удалось запустить'); }
 }
 
-// Закрытие по клику на фон
-document.querySelectorAll('.modal-overlay').forEach(m => {
-    m.addEventListener('click', (e) => {
-        if (e.target === m) m.classList.remove('active');
+// --- КАМЕРА ---
+let camStream=null;
+const cameraVideo=$('cameraVideo'), cameraPlaceholder=$('cameraPlaceholder'), cameraResult=$('cameraResult');
+if($('cameraOpen')) $('cameraOpen').addEventListener('click', async ()=>{
+    if(!settings.camera){ showToast('Камера отключена'); return; }
+    try{
+        camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+        cameraVideo.srcObject=camStream; cameraVideo.style.display='block'; cameraPlaceholder.style.display='none';
+        showToast('Камера открыта');
+    }catch(e){ showToast('Нет доступа к камере'); }
+});
+if($('cameraSnap')) $('cameraSnap').addEventListener('click', ()=>{
+    if(!camStream){ showToast('Сначала откройте камеру'); return; }
+    cameraResult.textContent='Фото снято. Анализирую...';
+    setTimeout(()=>{ cameraResult.textContent='Готово! Используйте Google Lens для точного поиска.'; },2000);
+});
+if($('cameraUpload')) $('cameraUpload').addEventListener('change', e=>{
+    if(!e.target.files[0]) return;
+    cameraResult.textContent='Фото загружено. Анализирую...';
+    setTimeout(()=>{ cameraResult.textContent='Готово!'; },2000);
+});
+function stopCamera(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } if(cameraVideo) cameraVideo.style.display='none'; if(cameraPlaceholder) cameraPlaceholder.style.display='block'; }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+    m.addEventListener('click', e=>{ if(e.target===m && m.id==='cameraModal') stopCamera(); });
+});
+
+// --- ДОБАВИТЬ ЯРЛЫК ---
+if($('saveShortcutBtn')) $('saveShortcutBtn').addEventListener('click', ()=>{
+    const name=$('scName').value.trim(), icon=$('scIcon').value.trim();
+    let url=$('scUrl').value.trim();
+    if(!name||!url){ showToast('Заполните поля'); return; }
+    if(!/^https?:\/\//i.test(url)) url='https://'+url;
+    shortcuts.push({name,url,icon:icon||name.charAt(0).toUpperCase()});
+    saveShortcuts(); renderShortcuts(); closeModal('addShortcutModal');
+    showToast('Ярлык добавлен');
+});
+
+// --- ПРОФИЛЬ ---
+function renderProfile(){
+    const c=$('profileContent'); if(!c) return;
+    if(!profile.auth){
+        c.innerHTML = `
+        <div class="profile-card">
+            <div class="profile-avatar">👤</div>
+            <div class="profile-name">Гость</div>
+            <div class="profile-status">Не авторизован</div>
+        </div>
+        <button class="auth-btn auth-google" onclick="doAuth('google')">🔍 Продолжить с Google</button>
+        <button class="auth-btn auth-apple" onclick="doAuth('apple')">Продолжить с Apple</button>
+        <button class="auth-btn auth-guest" onclick="doAuth('guest')">👤 Продолжить без аккаунта</button>`;
+        return;
+    }
+    const av = profile.avatarType==='image' ? `<img src="${profile.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : (profile.avatar||'👤');
+    c.innerHTML = `
+    <div class="profile-card">
+        <div class="profile-avatar" id="avatarClick">${av}</div>
+        <div class="profile-name">${profile.prefix?profile.prefix+' ':''}${profile.name}</div>
+        <div class="profile-status">${profile.email||'Гость'}</div>
+    </div>
+    <div class="profile-actions">
+        <div class="action-btn" onclick="renderProfileEditor()"><div class="action-icon">✏️</div><div class="action-label">Изменить</div></div>
+        <div class="action-btn" onclick="showToast('Новая вкладка')"><div class="action-icon">+</div><div class="action-label">Вкладка</div></div>
+        <div class="action-btn" onclick="showToast('Инкогнито')"><div class="action-icon">◐</div><div class="action-label">Инкогнито</div></div>
+        <div class="action-btn" onclick="closeModal('profileModal');openModal('settingsModal')"><div class="action-icon">⚙️</div><div class="action-label">Настройки</div></div>
+    </div>
+    <div class="stats">
+        <div class="stat"><div class="stat-num">1</div><div class="stat-label">Вкладки</div></div>
+        <div class="stat"><div class="stat-num">${bookmarks.length}</div><div class="stat-label">Закладки</div></div>
+        <div class="stat"><div class="stat-num">${history.length}</div><div class="stat-label">История</div></div>
+    </div>
+    <div class="menu-list">
+        <div class="menu-item" onclick="showToast('Все вкладки: 1')"><div class="menu-icon">▦</div>Все вкладки</div>
+        <div class="menu-item" onclick="showToast('Закладок: '+${bookmarks.length})"><div class="menu-icon">★</div>Закладки</div>
+        <div class="menu-item" onclick="showToast('История: '+${history.length})"><div class="menu-icon">⏱</div>История</div>
+        <div class="menu-item danger" onclick="logout()"><div class="menu-icon">⏻</div>Выйти</div>
+    </div>`;
+    const ac=$('avatarClick'); if(ac) ac.addEventListener('click', renderAvatarGrid);
+}
+
+function renderAvatarGrid(){
+    const c=$('profileContent'); if(!c) return;
+    let html='<div class="editor-label">Выберите аватар</div><div class="prefix-grid">';
+    AVATARS.forEach(a=>{ html+=`<div class="prefix-btn ${profile.avatar===a?'active':''}" onclick="setAvatar('${a}')">${a}</div>`; });
+    html+='</div><button class="apply-btn" onclick="renderProfile()">Назад</button>';
+    c.innerHTML=html;
+}
+window.setAvatar = function(a){ profile.avatar=a; profile.avatarType='emoji'; saveProfile(); renderAvatarGrid(); showToast('Аватар выбран'); };
+window.logout = function(){ profile={auth:null,name:'Гость',email:'',avatar:null,avatarType:'emoji',font:'system',prefix:''}; saveProfile(); renderProfile(); showToast('Вы вышли'); };
+window.doAuth = function(p){
+    if(p==='guest') profile=Object.assign(profile,{auth:'guest',name:'Гость',email:'Гость'});
+    else if(p==='google') profile=Object.assign(profile,{auth:'google',name:'Пользователь',email:'user@gmail.com'});
+    else profile=Object.assign(profile,{auth:'apple',name:'Пользователь',email:'user@icloud.com'});
+    saveProfile(); renderProfile(); showToast('Вход выполнен');
+};
+
+function renderProfileEditor(){
+    const c=$('profileContent'); if(!c) return;
+    let ph=''; PREFIXES.forEach(p=>{ ph+=`<div class="prefix-btn ${profile.prefix===p?'active':''}" onclick="setPrefix('${p}')">${p||'Без префикса'}</div>`; });
+    let fh=''; FONTS.forEach(f=>{ fh+=`<div class="font-btn ${profile.font===f.id?'active':''}" onclick="setFont('${f.id}')" style="font-family:${f.css}"><div class="font-preview">Floyii</div><div class="font-label">${f.label}</div></div>`; });
+    c.innerHTML=`
+    <div class="editor-section"><div class="editor-label">НИК</div><input type="text" class="editor-input" id="editNick" value="${profile.name}" maxlength="24"></div>
+    <div class="editor-section"><div class="editor-label">ПРЕФИКС</div><div class="prefix-grid">${ph}</div><input type="text" class="editor-input" id="editPrefix" value="${profile.prefix}" placeholder="Свой префикс..." maxlength="10"></div>
+    <div class="editor-section"><div class="editor-label">ШРИФТ</div><div class="font-grid">${fh}</div></div>
+    <button class="apply-btn" onclick="saveProfileEdit()">Сохранить</button>
+    <button class="auth-btn auth-guest" style="margin-top:10px" onclick="renderProfile()">← Назад</button>`;
+}
+window.setPrefix = function(p){ profile.prefix=p; const el=$('editPrefix'); if(el) el.value=p; renderProfileEditor(); };
+window.setFont = function(f){ profile.font=f; saveProfile(); renderProfileEditor(); showToast('Шрифт изменён'); };
+window.saveProfileEdit = function(){
+    const n=$('editNick'); if(n) profile.name=n.value.trim()||'Пользователь';
+    const p=$('editPrefix'); if(p) profile.prefix=p.value.trim();
+    saveProfile(); renderProfile(); showToast('Профиль сохранён');
+};
+
+// --- ЧАТ ИИ ---
+const chatHistory=$('chatHistory'), chatInput=$('chatInput');
+function addMsg(who,text){
+    const d=document.createElement('div'); d.className='msg '+who; d.textContent=text;
+    chatHistory.appendChild(d); chatHistory.scrollTop=chatHistory.scrollHeight;
+}
+function aiAnswer(p){
+    const t=p.toLowerCase();
+    if(/привет|здравств|хай/.test(t)) return 'Привет! Чем могу помочь?';
+    if(/время|час/.test(t)) return 'Сейчас '+new Date().toLocaleTimeString('ru-RU');
+    if(/дата|сегодня/.test(t)) return 'Сегодня '+new Date().toLocaleDateString('ru-RU',{weekday:'long',month:'long',day:'numeric'});
+    if(/открой|перейди|зайди/.test(t)){ const m=t.match(/(?:открой|перейди|зайди)\s+(.+)/); if(m) return 'Открываю '+m[1]+'...'; }
+    if(/найди|поищи|загугли/.test(t)){ const m=t.match(/(?:найди|поищи|загугли)\s+(.+)/); if(m) return 'Ищу «'+m[1]+'»...'; }
+    if(/спасибо/.test(t)) return 'Пожалуйста! 😊';
+    if(/пока/.test(t)) return 'До связи!';
+    return 'Интересный вопрос! Могу открыть сайт, найти информацию, подсказать время или дату.';
+}
+function sendChat(){
+    const t=chatInput.value.trim(); if(!t) return;
+    addMsg('user',t); chatInput.value='';
+    if(!settings.autoAi) return;
+    setTimeout(()=>{
+        addMsg('ai',aiAnswer(t));
+        const m=t.toLowerCase().match(/(?:открой|перейди|зайди)\s+(.+)/);
+        if(m){ setTimeout(()=>{ closeModal('chatModal'); navigate(m[1]); },1200); }
+    },800);
+}
+if($('chatSend')) $('chatSend').addEventListener('click', sendChat);
+if(chatInput) chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); sendChat(); } });
+if($('chatVoice')) $('chatVoice').addEventListener('click', ()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ showToast('Голос не поддерживается'); return; }
+    const r=new SR(); r.lang='ru-RU';
+    r.onresult=e=>{ chatInput.value=e.results[0][0].transcript; sendChat(); };
+    try{ r.start(); }catch(e){}
+});
+
+// --- НАСТРОЙКИ: ПЕРЕКЛЮЧАТЕЛИ ---
+const toggles={
+    compact:$('toggleCompact'),animations:$('toggleAnimations'),instant:$('toggleInstant'),gpu:$('toggleGpu'),
+    adblock:$('toggleAdblock'),oldPc:$('toggleOldPc'),noImages:$('toggleNoImages'),noJs:$('toggleNoJs'),
+    memory:$('toggleMemory'),noHistory:$('toggleNoHistory'),gestures:$('toggleGestures'),shortcuts:$('toggleShortcuts'),
+    suggestions:$('toggleSuggestions'),prefetch:$('togglePrefetch'),cache:$('toggleCache'),doh:$('toggleDoh'),
+    fps:$('toggleFps'),ai:$('toggleAi'),voice:$('toggleVoice'),camera:$('toggleCamera'),autoAi:$('toggleAutoAi')
+};
+function syncUI(){
+    Object.keys(toggles).forEach(k=>{ if(toggles[k]) toggles[k].classList.toggle('on',!!settings[k]); });
+    if($('accentColor')) $('accentColor').value=settings.accent||'#8b5cf6';
+    if($('bgColor')) $('bgColor').value=settings.bg||'#0a0814';
+    if($('textColor')) $('textColor').value=settings.text||'#e4e2f0';
+    if($('fontSize')) $('fontSize').value=settings.fontSize;
+    if($('fontSizeVal')) $('fontSizeVal').textContent=settings.fontSize;
+    if($('fpsLimit')) $('fpsLimit').value=settings.fpsLimit;
+    if($('fpsLimitVal')) $('fpsLimitVal').textContent=settings.fpsLimit;
+    document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.toggle('active',s.dataset.theme===settings.theme&&!settings.season));
+    document.querySelectorAll('.season-btn').forEach(s=>s.classList.toggle('active',s.dataset.season===settings.season));
+}
+Object.keys(toggles).forEach(k=>{
+    if(!toggles[k]) return;
+    toggles[k].addEventListener('click',()=>{
+        settings[k]=!settings[k]; toggles[k].classList.toggle('on',settings[k]);
+        if(k==='oldPc'||k==='animations'||k==='shortcuts') applyTheme();
     });
 });
-  // --- ИИ ЧАТ (ЛОКАЛЬНАЯ СИМУЛЯЦИЯ) ---
-const chatInput = document.getElementById('chatInput');
-const chatHistory = document.getElementById('chatHistory');
-
-chatInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') sendChat();
+document.querySelectorAll('.theme-swatch').forEach(sw=>{
+    sw.addEventListener('click',()=>{
+        settings.theme=sw.dataset.theme; settings.season=null;
+        const t=THEMES[settings.theme]; settings.accent=t.accent; settings.bg=t.bg; settings.text=t.text;
+        applyTheme(); syncUI();
+    });
 });
-
-function sendChat() {
-    const text = chatInput.value.trim();
-    if (!text) return;
-    
-    addMessage(text, 'user');
-    chatInput.value = '';
-    
-    // Имитация ответа ИИ
-    setTimeout(() => {
-        let reply = "Интересный вопрос! В демо-режиме я могу подсказать время или открыть сайт.";
-        const lower = text.toLowerCase();
-        
-        if (lower.includes('привет')) reply = "Привет! Как твои дела?";
-        if (lower.includes('время') || lower.includes('час')) reply = "Сейчас " + new Date().toLocaleTimeString();
-        if (lower.includes('открой')) {
-            const site = text.split('открой')[1].trim();
-            reply = "Открываю " + site + "...";
-            navigate(site);
-            setTimeout(() => toggleModal('chatModal'), 1000);
-        }
-        
-        addMessage(reply, 'ai');
-    }, 800);
-}
-
-function addMessage(text, type) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + type;
-    div.innerText = text;
-    chatHistory.appendChild(div);
-    chatHistory.scrollTop = chatHistory.scrollHeight;
-}
-
-// --- ПРОФИЛЬ И НАСТРОЙКИ ---
-function loadProfile() {
-    const name = localStorage.getItem('floyii_name') || 'Гость';
-    document.getElementById('userName').innerText = name;
-}
-
-function editName() {
-    const newName = prompt("Введите новое имя:", document.getElementById('userName').innerText);
-    if (newName) {
-        localStorage.setItem('floyii_name', newName);
-        loadProfile();
-    }
-}
-
-function setTheme(color, el) {
-    document.documentElement.style.setProperty('--accent', color);
-    document.querySelectorAll('.color-box').forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-}
-
-function clearData() {
-    if(confirm("Удалить все ярлыки и сбросить настройки?")) {
-        localStorage.clear();
-        location.reload();
-    }
-}
-
-// --- ЖЕСТЫ (НАЗАД/ВПЕРЕД) ---
-let touchStartX = 0;
-document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
-document.addEventListener('touchend', e => {
-    const diff = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(diff) > 100) { // Свайп больше 100px
-        if (diff > 0 && window.history.length > 1) window.history.back(); // Свайп вправо - назад (работает внутри WebView если настроено)
-    }
+document.querySelectorAll('.season-btn').forEach(sb=>{
+    sb.addEventListener('click',()=>{
+        const s=sb.dataset.season;
+        if(settings.season===s){ settings.season=null; settings.theme='violet'; const t=THEMES.violet; settings.accent=t.accent; settings.bg=t.bg; settings.text=t.text; showToast('Сезон отключён'); }
+        else { settings.season=s; settings.theme=null; const t=SEASONS[s]; settings.accent=t.accent; settings.bg=t.bg; settings.text=t.text; showToast('Сезон: '+sb.querySelector('.season-name').textContent); }
+        applyTheme(); syncUI();
+    });
 });
+if($('accentColor')) $('accentColor').addEventListener('input',e=>{ settings.accent=e.target.value; document.documentElement.style.setProperty('--accent',e.target.value); });
+if($('bgColor')) $('bgColor').addEventListener('input',e=>{ settings.bg=e.target.value; document.documentElement.style.setProperty('--bg',e.target.value); });
+if($('textColor')) $('textColor').addEventListener('input',e=>{ settings.text=e.target.value; document.documentElement.style.setProperty('--text',e.target.value); });
+if($('fontSize')) $('fontSize').addEventListener('input',e=>{ settings.fontSize=parseInt(e.target.value,10); $('fontSizeVal').textContent=settings.fontSize; document.body.style.fontSize=settings.fontSize+'px'; });
+if($('fpsLimit')) $('fpsLimit').addEventListener('input',e=>{ settings.fpsLimit=parseInt(e.target.value,10); $('fpsLimitVal').textContent=settings.fpsLimit; });
 
+const PRESETS={
+    fast:{instant:true,gpu:true,oldPc:false,noImages:false,noJs:false,memory:false,animations:true,compact:false,adblock:true,fpsLimit:120},
+    balanced:{instant:false,gpu:true,oldPc:false,noImages:false,noJs:false,memory:true,animations:true,compact:false,adblock:true,fpsLimit:60},
+    oldpc:{instant:true,gpu:false,oldPc:true,noImages:true,noJs:false,memory:true,animations:false,compact:true,adblock:true,fpsLimit:30},
+    text:{instant:true,gpu:false,oldPc:true,noImages:true,noJs:true,memory:true,animations:false,compact:true,adblock:true,fpsLimit:30}
+};
+document.querySelectorAll('.preset-btn').forEach(b=>{
+    b.addEventListener('click',()=>{
+        Object.assign(settings,PRESETS[b.dataset.preset]); applyTheme(); syncUI();
+        document.querySelectorAll('.preset-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+        showToast('Пресет: '+b.textContent);
+    });
+});
+if($('applySettings')) $('applySettings').addEventListener('click',()=>{ saveSettings(); applyTheme(); closeModal('settingsModal'); showToast('Настройки сохранены'); });
+
+// --- ЖЕСТЫ ---
+let tx=0,ty=0,tt=0;
+document.addEventListener('touchstart',e=>{ if(!settings.gestures) return; tx=e.touches[0].clientX; ty=e.touches[0].clientY; tt=Date.now(); },{passive:true});
+document.addEventListener('touchend',e=>{
+    if(!settings.gestures) return;
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Date.now()-tt>600||Math.abs(dx)<80||Math.abs(dy)>60) return;
+    if(dx>0) showToast('Вперёд'); else showToast('Назад');
+},{passive:true});
+
+// --- Мост для APK ---
+window.__browser={
+    onPageStarted:url=>{ if(urlBar) urlBar.value=url.replace(/^https?:\/\//,''); },
+    onPageFinished:(url,title)=>{ if(urlBar) urlBar.value=url.replace(/^https?:\/\//,'').replace(/^www\./,''); },
+    onBackPressed:()=>{ if(frame&&frame.src!=='about:blank'){ frame.src='about:blank'; if(startPage) startPage.classList.remove('hidden'); return true; } return false; }
+};
+
+// --- ФИНАЛ ---
+applyTheme(); renderShortcuts(); syncUI();
+if(tabCount) tabCount.textContent='1';
+if(!IS_APK) showToast('Floyii готов к работе');
+
+})();
 </script>
 </body>
 </html>
