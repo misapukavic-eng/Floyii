@@ -10,6 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;outline:none;}
 html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;font-size:14px;}
 body.no-glass *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+body.no-anim *{animation:none!important;transition:none!important;}
 #splash{position:fixed;inset:0;background:#0a0814;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease;}
 #splash.hide{opacity:0;pointer-events:none;}
 .splash-logo-wrap{width:140px;height:140px;animation:vkLogoAppear .8s cubic-bezier(.2,.8,.2,1) both;}
@@ -169,41 +170,44 @@ input[type=range]{width:100%;accent-color:var(--accent);height:5px;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 #seasonBg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
 #seasonBg>*{position:absolute;will-change:transform;}
+#fpsCounter{position:fixed;top:calc(60px + var(--safe-top));right:16px;background:rgba(0,0,0,.75);color:var(--ok);font-family:monospace;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;z-index:400;opacity:0;transition:.3s;pointer-events:none;border:1px solid rgba(94,194,138,.3);}
+#fpsCounter.show{opacity:1;}
+#fpsCounter.warn{color:#fbbf24;border-color:rgba(251,191,36,.3);}
+#fpsCounter.bad{color:var(--danger);border-color:rgba(232,93,117,.3);}
 </style>
 </head>
 <body>
     <div id="splash"><div class="splash-logo-wrap"><div class="splash-logo"></div></div><div class="splash-title">Floyii</div><div class="splash-sub">БРАУЗЕР</div><div class="splash-loader"><div class="splash-loader-bar"></div></div></div>
 <div id="app">
-    <div id="topBar">
-        <div id="urlWrap">
-            <input type="text" id="urlBar" placeholder="Поиск, адрес или вопрос">
-            <button class="url-btn" id="btnVoice">🎤</button>
-            <button class="url-btn" id="btnCamera">📷</button>
-            <button class="url-btn" id="btnIntellect">✨</button>
-            <button class="url-btn" id="btnBookmark">☆</button>
-        </div>
-        <button class="nav-btn" id="btnHome">🏠</button>
-        <button class="nav-btn" id="btnTabs"><span id="tabCount">1</span></button>
-    </div>
-    <div id="content">
-        <div id="startPage">
-            <div id="seasonBg"></div>
-            <div class="brand"><div class="brand-logo"></div><h1>Floyii</h1><p>браузер</p></div>
-            <div class="quote-card" id="dailyQuote"><div class="quote-text">Загрузка...</div></div>
-            <input type="text" id="startSearch" placeholder="Поиск, адрес или спроси Floyii Intellect...">
-            <div class="shortcuts" id="shortcutsGrid"></div>
-        </div>
-    </div>
+<div id="topBar">
+<div id="urlWrap"><input type="text" id="urlBar" placeholder="Поиск, адрес или вопрос"><button class="url-btn" id="btnVoice">🎤</button><button class="url-btn" id="btnCamera">📷</button><button class="url-btn" id="btnIntellect">✨</button><button class="url-btn" id="btnBookmark">☆</button></div>
+<button class="nav-btn" id="btnHome">🏠</button>
+<button class="nav-btn" id="btnTabs"><span id="tabCount">1</span></button>
 </div>
+<div id="content">
+<div id="startPage">
+<div id="seasonBg"></div>
+<div class="brand"><div class="brand-logo"></div><h1>Floyii</h1><p>браузер</p></div>
+<div class="quote-card" id="dailyQuote"><div class="quote-text">Загрузка...</div></div>
+<input type="text" id="startSearch" placeholder="Поиск, адрес или спроси Floyii Intellect...">
+<div class="shortcuts" id="shortcutsGrid"></div>
+</div>
+</div>
+</div>
+<div id="fpsCounter"><span id="fpsText">-- FPS</span></div>
 <div id="fabGroup"><button class="fab" id="settingsFab">⚙</button><button class="fab profile" id="profileFab">👤</button></div>
 <button id="scrollTopBtn" onclick="window.scrollToTop()">⬆</button>
 <div class="modal-overlay" id="settingsModal"><div class="modal"><div class="modal-handle"></div><div class="modal-head"><h2>Настройки</h2><button class="close-btn" onclick="window.closeModal('settingsModal')">×</button></div>
-<div class="settings-section"><div class="section-title">🪟 ЭФФЕКТ СТЕКЛА</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Матовое стекло (iOS)</div><div class="setting-desc">Отключи если лагает</div></div><div class="toggle on" id="toggleGlass"></div></div><div class="slider-row"><div class="slider-label"><span>Размытие</span><span class="val" id="blurVal">14</span><span>px</span></div><input type="range" id="blurAmount" min="0" max="30" value="14"></div><div class="slider-row"><div class="slider-label"><span>Эффекты фона</span><span class="val" id="fxVal">15</span></div><input type="range" id="fxAmount" min="5" max="30" value="15"></div></div>
+<div class="settings-section"><div class="section-title">🪟 ЭФФЕКТ СТЕКЛА</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Матовое стекло (iOS)</div><div class="setting-desc">Отключи если лагает</div></div><div class="toggle on" id="toggleGlass"></div></div><div class="slider-row"><div class="slider-label"><span>Размытие</span><span class="val" id="blurVal">14</span><span>px</span></div><input type="range" id="blurAmount" min="0" max="30" value="14"></div></div>
 <div class="settings-section"><div class="section-title">🎨 ОФОРМЛЕНИЕ</div><div class="theme-grid"><div class="theme-swatch active" data-theme="violet"><div style="background:#0a0814"></div><div style="background:#8b5cf6"></div></div><div class="theme-swatch" data-theme="midnight"><div style="background:#0a0e1a"></div><div style="background:#4a7fd6"></div></div><div class="theme-swatch" data-theme="nord"><div style="background:#2e3440"></div><div style="background:#88c0d0"></div></div><div class="theme-swatch" data-theme="mono"><div style="background:#111"></div><div style="background:#aaa"></div></div><div class="theme-swatch" data-theme="sepia"><div style="background:#2a211a"></div><div style="background:#c9a26b"></div></div></div></div>
 <div class="settings-section"><div class="section-title">🥤 НАСТРОЕНИЕ</div><div class="season-grid"><div class="season-btn" data-season="winter"><div class="season-icon">❄</div><div class="season-name">Зима</div></div><div class="season-btn" data-season="spring"><div class="season-icon">🌸</div><div class="season-name">Весна</div></div><div class="season-btn" data-season="summer"><div class="season-icon">☀</div><div class="season-name">Лето</div></div><div class="season-btn" data-season="autumn"><div class="season-icon">🍂</div><div class="season-name">Осень</div></div><div class="season-btn" data-season="coke"><div class="season-icon">🥤</div><div class="season-name">Кола</div></div><div class="season-btn" data-season="beer"><div class="season-icon">🍺</div><div class="season-name">Пиво</div></div><div class="season-btn" data-season="vodka"><div class="season-icon">🍶</div><div class="season-name">Водка</div></div><div class="season-btn" data-season="wine"><div class="season-icon">🍷</div><div class="season-name">Вино</div></div><div class="season-btn" data-season="sprite"><div class="season-icon">🧊</div><div class="season-name">Спрайт</div></div><div class="season-btn" data-season="fanta"><div class="season-icon">🍊</div><div class="season-name">Фанта</div></div><div class="season-btn" data-season="rain"><div class="season-icon">🌧️</div><div class="season-name">Дождь</div></div><div class="season-btn" data-season="none"><div class="season-icon">✕</div><div class="season-name">Выкл</div></div></div></div>
-<div class="settings-section"><div class="section-title">🌙 САЙТЫ И СЕТЬ</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Не сохранять историю</div><div class="setting-desc">Забывать переходы</div></div><div class="toggle" id="toggleNoHistory"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Свайпы назад</div><div class="setting-desc">Жесты на экране</div></div><div class="toggle on" id="toggleGestures"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">ИИ-помощник</div><div class="setting-desc">Floyii Intellect</div></div><div class="toggle on" id="toggleAi"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Голосовой ввод</div><div class="setting-desc">Web Speech API</div></div><div class="toggle on" id="toggleVoice"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Поиск по камере</div><div class="setting-desc">Анализ фото</div></div><div class="toggle on" id="toggleCamera"></div></div></div>
 <div class="settings-section"><div class="section-title">🎨 ЦВЕТА</div><div class="color-row"><label>Акцент</label><input type="color" id="accentColor" value="#8b5cf6"></div><div class="color-row"><label>Фон</label><input type="color" id="bgColor" value="#0a0814"></div><div class="color-row"><label>Текст</label><input type="color" id="textColor" value="#e4e2f0"></div><div class="slider-row"><div class="slider-label"><span>Размер шрифта</span><span class="val" id="fontSizeVal">14</span><span>px</span></div><input type="range" id="fontSize" min="11" max="20" value="14"></div></div>
-<div class="settings-section"><div class="section-title">🎯 ПРЕСЕТЫ</div><div class="presets"><button class="preset-btn" data-preset="fast">Быстрый</button><button class="preset-btn" data-preset="balanced">Баланс</button><button class="preset-btn" data-preset="glass">Стекло</button><button class="preset-btn" data-preset="oldpc">Старый ПК</button></div></div>
+<div class="settings-section"><div class="section-title">🎬 ПРОИЗВОДИТЕЛЬНОСТЬ</div><div class="slider-row"><div class="slider-label"><span>Ограничение FPS</span><span class="val" id="fpsLimitVal">60</span></div><input type="range" id="fpsLimit" min="15" max="144" step="1" value="60"></div><div class="slider-row"><div class="slider-label"><span>Частицы эффектов</span><span class="val" id="fxVal">15</span></div><input type="range" id="fxAmount" min="5" max="30" value="15"></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Счётчик FPS</div><div class="setting-desc">Показывать кадры в секунду</div></div><div class="toggle" id="toggleFps"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Плавные анимации</div><div class="setting-desc">Отключи для старых устройств</div></div><div class="toggle on" id="toggleAnimations"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Аппаратное ускорение</div><div class="setting-desc">GPU для рендера</div></div><div class="toggle on" id="toggleGpu"></div></div></div>
+<div class="settings-section"><div class="section-title">⚡ СКОРОСТЬ</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Мгновенный переход</div><div class="setting-desc">Без прогресс-бара</div></div><div class="toggle" id="toggleInstant"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Блокировка рекламы</div><div class="setting-desc">Скрывать рекламные элементы</div></div><div class="toggle" id="toggleAdblock"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Предзагрузка ссылок</div><div class="setting-desc">Грузить популярные сайты заранее</div></div><div class="toggle" id="togglePrefetch"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Кэш страниц</div><div class="setting-desc">Хранить локально посещённые страницы</div></div><div class="toggle on" id="toggleCache"></div></div></div>
+<div class="settings-section"><div class="section-title">🧹 ОПТИМИЗАЦИЯ</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Режим для старых ПК</div><div class="setting-desc">Отключает анимации, снег, эффекты</div></div><div class="toggle" id="toggleOldPc"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Без изображений</div><div class="setting-desc">Только текст</div></div><div class="toggle" id="toggleNoImages"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Без JavaScript</div><div class="setting-desc">Максимальная экономия</div></div><div class="toggle" id="toggleNoJs"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Экономия памяти</div><div class="setting-desc">Закрывать старые вкладки</div></div><div class="toggle" id="toggleMemory"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Компактный режим</div><div class="setting-desc">Меньше панели</div></div><div class="toggle" id="toggleCompact"></div></div></div>
+<div class="settings-section"><div class="section-title">🔒 ПРИВАТНОСТЬ И СЕТЬ</div><div class="setting-row"><div class="setting-label"><div class="setting-name">Не сохранять историю</div><div class="setting-desc">Забывать переходы</div></div><div class="toggle" id="toggleNoHistory"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Свайпы назад/вперёд</div><div class="setting-desc">Жесты на экране</div></div><div class="toggle on" id="toggleGestures"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Показывать плитки</div><div class="setting-desc">Быстрые ссылки на старте</div></div><div class="toggle on" id="toggleShortcuts"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Подсказки при вводе</div><div class="setting-desc">История + закладки + ИИ</div></div><div class="toggle on" id="toggleSuggestions"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">DNS over HTTPS</div><div class="setting-desc">Безопасный DNS</div></div><div class="toggle on" id="toggleDoh"></div></div></div>
+<div class="settings-section"><div class="section-title">🤖 FLOYII INTELLECT</div><div class="setting-row"><div class="setting-label"><div class="setting-name">ИИ-помощник</div><div class="setting-desc">Встроенный ИИ в поиске</div></div><div class="toggle on" id="toggleAi"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Голосовой ввод</div><div class="setting-desc">Web Speech API</div></div><div class="toggle on" id="toggleVoice"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Поиск по камере</div><div class="setting-desc">Анализ фото и видео</div></div><div class="toggle on" id="toggleCamera"></div></div><div class="setting-row"><div class="setting-label"><div class="setting-name">Авто-ответы ИИ</div><div class="setting-desc">Отвечать в чате автоматически</div></div><div class="toggle on" id="toggleAutoAi"></div></div></div>
+<div class="settings-section"><div class="section-title">🎯 ПРЕСЕТЫ</div><div class="presets"><button class="preset-btn" data-preset="fast">Быстрый</button><button class="preset-btn" data-preset="balanced">Баланс</button><button class="preset-btn" data-preset="glass">Стекло</button><button class="preset-btn" data-preset="oldpc">Старый ПК</button><button class="preset-btn" data-preset="text">Только текст</button></div></div>
 <button class="apply-btn" id="applySettings">Применить</button></div></div>
 <div class="modal-overlay" id="profileModal"><div class="modal"><div class="modal-handle"></div><div class="modal-head"><h2>Профиль</h2><button class="close-btn" onclick="window.closeModal('profileModal')">×</button></div><div id="profileContent"></div></div></div>
 <div class="modal-overlay" id="chatModal"><div class="modal" style="height:70vh;"><div class="modal-handle"></div><div class="modal-head"><h2>Floyii Intellect</h2><button class="close-btn" onclick="window.closeModal('chatModal')">×</button></div><div class="chat-area" id="chatHistory"><div class="msg ai">Привет! Я Floyii Intellect. Спроси что-нибудь или скажи «открой ...»!</div></div><div class="chat-input-row"><button class="url-btn" id="chatVoice">🎤</button><input type="text" class="chat-input" id="chatInput" placeholder="Спроси что-нибудь..."><button class="send-btn" id="chatSend">➤</button></div></div></div>
@@ -225,9 +229,9 @@ const defaultShortcuts=[{name:"Wikipedia",url:"https://ru.wikipedia.org",icon:"W
 let shortcuts=[];try{const s=localStorage.getItem('floyii_sc');if(s)shortcuts=JSON.parse(s);}catch(e){}
 if(!Array.isArray(shortcuts)||!shortcuts.length)shortcuts=defaultShortcuts.slice();
 function saveShortcuts(){try{localStorage.setItem('floyii_sc',JSON.stringify(shortcuts));}catch(e){}}
-const defaults={theme:"violet",season:null,accent:"#8b5cf6",bg:"#0a0814",text:"#e4e2f0",fontSize:14,glass:true,blur:14,fxCount:15,darkSites:false,noHistory:false,gestures:true,ai:true,voice:true,camera:true,autoAi:true};
-let settings=Object.assign({},defaults);try{const s=localStorage.getItem('floyii_v14');if(s)settings=Object.assign({},defaults,JSON.parse(s));}catch(e){}
-function saveSettings(){try{localStorage.setItem('floyii_v14',JSON.stringify(settings));}catch(e){}}
+const defaults={theme:"violet",season:null,accent:"#8b5cf6",bg:"#0a0814",text:"#e4e2f0",fontSize:14,glass:true,blur:14,fxCount:15,fpsLimit:60,showFps:false,animations:true,gpu:true,instant:false,adblock:false,prefetch:false,cache:true,oldPc:false,noImages:false,noJs:false,memory:false,compact:false,noHistory:false,gestures:true,shortcuts:true,suggestions:true,doh:true,ai:true,voice:true,camera:true,autoAi:true};
+let settings=Object.assign({},defaults);try{const s=localStorage.getItem('floyii_v15');if(s)settings=Object.assign({},defaults,JSON.parse(s));}catch(e){}
+function saveSettings(){try{localStorage.setItem('floyii_v15',JSON.stringify(settings));}catch(e){}}
 let profile={auth:'local',name:"Гость",avatar:"👤",avatarType:"emoji",font:"system",prefix:""};
 try{const s=localStorage.getItem('floyii_pf');if(s)profile=Object.assign({},profile,JSON.parse(s));}catch(e){}
 function saveProfile(){try{localStorage.setItem('floyii_pf',JSON.stringify(profile));}catch(e){}}
@@ -244,36 +248,51 @@ window.openModal=function(id){const m=document.getElementById(id);if(m)m.classLi
 window.closeModal=function(id){const m=document.getElementById(id);if(m)m.classList.remove('active');if(id==='cameraModal')stopCamera();};
 document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('active');if(m.id==='cameraModal')stopCamera();}});});
 
-// ⭐ ГЛАВНОЕ: НАВИГАЦИЯ ЧЕРЕЗ WEBVIEW (НЕ IFRAME!)
+// ⭐ FPS СЧЁТЧИК (оптимизированный)
+let fpsLast=performance.now(),fpsFrames=0,fpsCurrent=0,lastRenderTime=0;
+function fpsLoop(now){
+    requestAnimationFrame(fpsLoop);
+    const limit=settings.fpsLimit||60;
+    const targetInterval=1000/limit;
+    const dt=now-lastRenderTime;
+    if(dt<targetInterval-1)return;
+    lastRenderTime=now-(dt%targetInterval);
+    fpsFrames++;
+    if(now-fpsLast>=500){
+        fpsCurrent=Math.round(fpsFrames*1000/(now-fpsLast));
+        fpsFrames=0;fpsLast=now;
+        if(settings.showFps){
+            const fc=$('fpsCounter'),ft=$('fpsText');
+            if(ft)ft.textContent=fpsCurrent+' FPS';
+            if(fc){fc.classList.remove('warn','bad');if(fpsCurrent<25)fc.classList.add('bad');else if(fpsCurrent<45)fc.classList.add('warn');}
+        }
+    }
+}
+requestAnimationFrame(fpsLoop);
+
+// ⭐ НАВИГАЦИЯ ЧЕРЕЗ WEBVIEW (сайты открываются внутри приложения)
 function normalize(input){const text=(input||'').trim();if(!text)return '';if(/^https?:\/\//i.test(text))return text;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text))return 'https://'+text;return 'https://duckduckgo.com/?q='+encodeURIComponent(text);}
 function navigate(url){
     url=normalize(url);if(!url)return;
     currentUrl=url;
-    // Сохраняем состояние
     try{localStorage.setItem('floyii_last',JSON.stringify({url:url,time:Date.now()}));}catch(e){}
     if(!settings.noHistory){history.push({url:url,ts:Date.now()});saveHistory();}
+    if(urlBar)urlBar.value=url.replace(/^https?:\/\//,'').replace(/^www\./,'');
+    const bb=$('btnBookmark');if(bb){const ex=bookmarks.some(b=>b.url===url);bb.textContent=ex?'★':'☆';bb.classList.toggle('active',ex);}
     showToast('Открываю...');
-    // ⭐ Загружаем сайт в ТОМ ЖЕ WebView
-    setTimeout(()=>{window.location.href=url;},100);
+    setTimeout(()=>{window.location.href=url;},150);
 }
 window.goHome=function(){
-    // Возврат на стартовую страницу
     try{localStorage.setItem('floyii_last','');}catch(e){}
     currentUrl='';
     if(startPage)startPage.classList.remove('hidden');
     if(urlBar)urlBar.value='';
     const bb=$('btnBookmark');if(bb){bb.textContent='☆';bb.classList.remove('active');}
-    // Если мы на внешнем сайте — возвращаемся через history
-    if(window.history.length>1){window.history.back();}
+    if(window.history.length>1)window.history.back();
 };
 if(urlBar)urlBar.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();navigate(urlBar.value);urlBar.blur();}});
 if(startSearch)startSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const u=normalize(startSearch.value);startSearch.value='';if(u)navigate(u);}});
-window.copyUrl=function(){
-    if(!currentUrl){showToast('Нет активной ссылки');return;}
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(currentUrl).then(()=>showToast('Ссылка скопирована!')).catch(()=>showToast('Не удалось'));
-    }else{showToast('Буфер обмена недоступен');}
-};
+window.copyUrl=function(){if(!currentUrl){showToast('Нет активной ссылки');return;}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(currentUrl).then(()=>showToast('Ссылка скопирована!')).catch(()=>showToast('Не удалось'));}else{showToast('Буфер недоступен');}};
 function renderShortcuts(){
     if(!shortcutsGrid)return;shortcutsGrid.innerHTML='';
     shortcuts.forEach((s,i)=>{
@@ -291,17 +310,22 @@ function applyTheme(){
     if(settings.season&&SEASONS[settings.season]){palette=Object.assign({},palette,SEASONS[settings.season]);settings.accent=SEASONS[settings.season].accent;settings.bg=SEASONS[settings.season].bg;}
     if(palette){r.setProperty('--bg',palette.bg);r.setProperty('--bg-2',palette.bg2);r.setProperty('--bg-3',palette.bg3);r.setProperty('--accent',palette.accent);r.setProperty('--accent-dim',palette.accentDim);}
     if(settings.accent)r.setProperty('--accent',settings.accent);if(settings.bg)r.setProperty('--bg',settings.bg);if(settings.text)r.setProperty('--text',settings.text);
-    document.body.style.fontSize=settings.fontSize+'px';applyGlass();renderSeasonFx();
+    document.body.style.fontSize=settings.fontSize+'px';
+    document.body.classList.toggle('no-glass',!settings.glass);
+    document.body.classList.toggle('no-anim',!settings.animations||settings.oldPc);
+    if(shortcutsGrid)shortcutsGrid.style.display=settings.shortcuts?'grid':'none';
+    applyGlass();renderSeasonFx();updateFpsVisibility();
 }
 function applyGlass(){
     const r=document.documentElement.style;
-    if(settings.glass){r.setProperty('--glass-blur','blur('+settings.blur+'px)');document.body.classList.remove('no-glass');}
-    else{r.setProperty('--glass-blur','none');document.body.classList.add('no-glass');}
+    if(settings.glass){r.setProperty('--glass-blur','blur('+settings.blur+'px)');}
+    else{r.setProperty('--glass-blur','none');}
 }
-// ⭐ ОПТИМИЗИРОВАННЫЕ ЭФФЕКТЫ (мало частиц, нет лагов)
+function updateFpsVisibility(){const fc=$('fpsCounter');if(fc)fc.classList.toggle('show',!!settings.showFps);}
+// ⭐ ОПТИМИЗИРОВАННЫЕ ЭФФЕКТЫ (мало частиц, translate3d для GPU)
 function renderSeasonFx(){
     const sb=$('seasonBg');if(!sb)return;sb.innerHTML='';
-    if(!settings.season||settings.season==='none'||!settings.animations)return;
+    if(!settings.season||settings.season==='none'||settings.oldPc||!settings.animations)return;
     const s=settings.season;const rand=(a,b)=>Math.random()*(b-a)+a;
     if(!document.getElementById('seasonKf')){const st=document.createElement('style');st.id='seasonKf';st.textContent='@keyframes fall{0%{transform:translate3d(0,-20px,0) rotate(0);opacity:0;}10%{opacity:.85;}90%{opacity:.85;}100%{transform:translate3d(0,105vh,0) rotate(360deg);opacity:0;}}';document.head.appendChild(st);}
     const icons={winter:'❄',spring:'🌸',summer:'☀',autumn:'🍂',coke:'🥤',beer:'🍺',vodka:'🍶',wine:'🍷',sprite:'🧊',fanta:'🍊',rain:'💧'};
@@ -317,8 +341,8 @@ function renderSeasonFx(){
 window.scrollToTop=function(){const sp=$('startPage');if(sp)sp.scrollTo({top:0,behavior:'smooth'});};
 const spEl=$('startPage');
 if(spEl)spEl.addEventListener('scroll',()=>{$('scrollTopBtn').classList.toggle('show',spEl.scrollTop>300);});
-</script>
-<script>
+            </script>
+       <script>
 function toggleBookmark(){
     if(!currentUrl){showToast('Нет страницы');return;}
     const i=bookmarks.findIndex(b=>b.url===currentUrl);
@@ -327,7 +351,6 @@ function toggleBookmark(){
     else{bookmarks.push({url:currentUrl,title:currentUrl.replace(/^https?:\/\//,''),ts:Date.now()});showToast('Добавлено');if(bb){bb.textContent='★';bb.classList.add('active');}}
     saveBookmarks();
 }
-// ⭐ ГОЛОСОВОЙ ВВОД
 function startVoice(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){showToast('Голос не поддерживается в WebView. Открой в Chrome!');return;}
@@ -355,7 +378,6 @@ const ssb=$('saveShortcutBtn');if(ssb)ssb.addEventListener('click',()=>{
     shortcuts.push({name:name,url:url,icon:icon||name.charAt(0).toUpperCase()});
     saveShortcuts();renderShortcuts();closeModal('addShortcutModal');showToast('Добавлен');
 });
-// ⭐ ЗАКЛАДКИ — СПИСОК
 function renderBookmarks(){
     const c=$('bookmarksBody');if(!c)return;
     if(!bookmarks.length){c.innerHTML='<div class="empty-state">Закладок пока нет</div>';return;}
@@ -367,12 +389,11 @@ function renderBookmarks(){
         c.appendChild(el);
     });
 }
-// ⭐ ИСТОРИЯ — СПИСОК
 function renderHistory(){
     const c=$('historyBody');if(!c)return;
     if(!history.length){c.innerHTML='<div class="empty-state">История пуста</div>';return;}
     c.innerHTML='';
-    history.slice().reverse().slice(0,100).forEach((h,i)=>{
+    history.slice().reverse().slice(0,100).forEach(h=>{
         const el=document.createElement('div');el.className='list-item';
         const title=h.url.replace(/^https?:\/\//,'').replace(/^www\./,'');
         el.innerHTML='<div class="li-icon">'+title.charAt(0).toUpperCase()+'</div><div class="li-body"><div class="li-title">'+title+'</div><div class="li-url">'+new Date(h.ts).toLocaleString('ru-RU')+'</div></div>';
@@ -380,7 +401,6 @@ function renderHistory(){
         c.appendChild(el);
     });
 }
-// ⭐ ВКЛАДКИ
 function renderTabs(){
     const c=$('tabsBody');if(!c)return;
     const url=currentUrl||'Стартовая страница';
@@ -417,7 +437,6 @@ function renderProfileEditor(){
 window.setPrefix=function(p){profile.prefix=p;const el=$('editPrefix');if(el)el.value=p;renderProfileEditor();};
 window.setFont=function(f){profile.font=f;saveProfile();renderProfileEditor();showToast('Шрифт изменён');};
 window.saveProfileEdit=function(){const n=$('editNick');if(n)profile.name=n.value.trim()||'Пользователь';const p=$('editPrefix');if(p)profile.prefix=p.value.trim();saveProfile();renderProfile();showToast('Сохранено');};
-// ⭐ ИИ ЧАТ
 const chatHistory=$('chatHistory'),chatInput=$('chatInput');
 function addMsg(who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chatHistory.appendChild(d);chatHistory.scrollTop=chatHistory.scrollHeight;}
 function aiAnswer(p){
@@ -450,8 +469,7 @@ const cvb=$('chatVoice');if(cvb)cvb.addEventListener('click',()=>{
     r.onresult=e=>{if(chatInput)chatInput.value=e.results[0][0].transcript;sendChat();};
     try{r.start();showToast('Говори...');}catch(e){}
 });
-// ⭐ НАСТРОЙКИ
-const toggles={glass:$('toggleGlass'),noHistory:$('toggleNoHistory'),gestures:$('toggleGestures'),ai:$('toggleAi'),voice:$('toggleVoice'),camera:$('toggleCamera')};
+const toggles={glass:$('toggleGlass'),fps:$('toggleFps'),animations:$('toggleAnimations'),gpu:$('toggleGpu'),instant:$('toggleInstant'),adblock:$('toggleAdblock'),prefetch:$('togglePrefetch'),cache:$('toggleCache'),oldPc:$('toggleOldPc'),noImages:$('toggleNoImages'),noJs:$('toggleNoJs'),memory:$('toggleMemory'),compact:$('toggleCompact'),noHistory:$('toggleNoHistory'),gestures:$('toggleGestures'),shortcuts:$('toggleShortcuts'),suggestions:$('toggleSuggestions'),doh:$('toggleDoh'),ai:$('toggleAi'),voice:$('toggleVoice'),camera:$('toggleCamera'),autoAi:$('toggleAutoAi')};
 function syncUI(){
     Object.keys(toggles).forEach(k=>{if(toggles[k])toggles[k].classList.toggle('on',!!settings[k]);});
     const a=$('accentColor'),b=$('bgColor'),t=$('textColor');
@@ -462,10 +480,12 @@ function syncUI(){
     const blv=$('blurVal');if(blv)blv.textContent=settings.blur;
     const fx=$('fxAmount');if(fx)fx.value=settings.fxCount;
     const fxv=$('fxVal');if(fxv)fxv.textContent=settings.fxCount;
+    const fl=$('fpsLimit');if(fl)fl.value=settings.fpsLimit;
+    const flv=$('fpsLimitVal');if(flv)flv.textContent=settings.fpsLimit;
     document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.toggle('active',s.dataset.theme===settings.theme&&!settings.season));
     document.querySelectorAll('.season-btn').forEach(s=>s.classList.toggle('active',s.dataset.season===settings.season));
 }
-Object.keys(toggles).forEach(k=>{if(!toggles[k])return;toggles[k].addEventListener('click',()=>{settings[k]=!settings[k];toggles[k].classList.toggle('on',settings[k]);if(k==='glass')applyGlass();});});
+Object.keys(toggles).forEach(k=>{if(!toggles[k])return;toggles[k].addEventListener('click',()=>{settings[k]=!settings[k];toggles[k].classList.toggle('on',settings[k]);if(k==='glass'||k==='oldPc'||k==='animations'||k==='shortcuts')applyTheme();if(k==='fps')updateFpsVisibility();});});
 document.querySelectorAll('.theme-swatch').forEach(sw=>{sw.addEventListener('click',()=>{settings.theme=sw.dataset.theme;settings.season=null;const t=THEMES[settings.theme];settings.accent=t.accent;settings.bg=t.bg;applyTheme();syncUI();});});
 document.querySelectorAll('.season-btn').forEach(sb=>{sb.addEventListener('click',()=>{
     const s=sb.dataset.season;
@@ -479,10 +499,10 @@ const tc2=$('textColor');if(tc2)tc2.addEventListener('input',e=>{settings.text=e
 const fs2=$('fontSize');if(fs2)fs2.addEventListener('input',e=>{settings.fontSize=parseInt(e.target.value,10);const v=$('fontSizeVal');if(v)v.textContent=settings.fontSize;document.body.style.fontSize=settings.fontSize+'px';});
 const bl2=$('blurAmount');if(bl2)bl2.addEventListener('input',e=>{settings.blur=parseInt(e.target.value,10);const v=$('blurVal');if(v)v.textContent=settings.blur;applyGlass();});
 const fx2=$('fxAmount');if(fx2)fx2.addEventListener('input',e=>{settings.fxCount=parseInt(e.target.value,10);const v=$('fxVal');if(v)v.textContent=settings.fxCount;renderSeasonFx();});
-const PRESETS={fast:{glass:false,blur:0,fxCount:5},balanced:{glass:true,blur:14,fxCount:15},glass:{glass:true,blur:25,fxCount:20},oldpc:{glass:false,blur:0,fxCount:0}};
+const fl2=$('fpsLimit');if(fl2)fl2.addEventListener('input',e=>{settings.fpsLimit=parseInt(e.target.value,10);const v=$('fpsLimitVal');if(v)v.textContent=settings.fpsLimit;});
+const PRESETS={fast:{glass:false,blur:0,fxCount:5,fpsLimit:120,animations:true,instant:true},balanced:{glass:true,blur:14,fxCount:15,fpsLimit:60,animations:true,instant:false},glass:{glass:true,blur:25,fxCount:20,fpsLimit:60,animations:true},oldpc:{glass:false,blur:0,fxCount:0,fpsLimit:30,animations:false,oldPc:true,instant:true},text:{glass:false,blur:0,fxCount:0,fpsLimit:30,animations:false,noImages:true,instant:true}};
 document.querySelectorAll('.preset-btn').forEach(b=>{b.addEventListener('click',()=>{Object.assign(settings,PRESETS[b.dataset.preset]);applyTheme();syncUI();document.querySelectorAll('.preset-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');showToast('Пресет: '+b.textContent);});});
 const asb=$('applySettings');if(asb)asb.addEventListener('click',()=>{saveSettings();applyTheme();closeModal('settingsModal');showToast('Сохранено');});
-// ⭐ КНОПКИ
 const sf=$('settingsFab');if(sf)sf.addEventListener('click',()=>{syncUI();openModal('settingsModal');});
 const pf=$('profileFab');if(pf)pf.addEventListener('click',()=>{renderProfile();openModal('profileModal');});
 const bi=$('btnIntellect');if(bi)bi.addEventListener('click',()=>openModal('chatModal'));
@@ -491,7 +511,6 @@ const bb2=$('btnBookmark');if(bb2)bb2.addEventListener('click',toggleBookmark);
 const bt=$('btnTabs');if(bt)bt.addEventListener('click',()=>{renderTabs();openModal('tabsModal');});
 const bv=$('btnVoice');if(bv)bv.addEventListener('click',startVoice);
 const bh=$('btnHome');if(bh)bh.addEventListener('click',goHome);
-// ⭐ РЕДАКТОР ФОТО
 let editorImg=null;
 window.openEditor=function(){$('editorModal').style.display='flex';};
 window.closeEditor=function(){$('editorModal').style.display='none';};
@@ -509,13 +528,10 @@ window.saveImage=function(){
     const link=document.createElement('a');link.download='floyii_'+Date.now()+'.png';link.href=tc.toDataURL('image/png');link.click();
     showToast('Сохранено!');
 };
-// ⭐ АНИМАЦИЯ SPLASH
 setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(()=>{if(sp.parentNode)sp.parentNode.removeChild(sp);},700);}},2200);
-// ⭐ ВОССТАНОВЛЕНИЕ ПОСЛЕ ВОЗВРАТА
-try{const last=JSON.parse(localStorage.getItem('floyii_last')||'null');if(last&&last.url&&Date.now()-last.time<60000){showToast('Вернулся! Нажми 🏠 для домой');}}catch(e){}
-// ⭐ ИНИЦИАЛИЗАЦИЯ
+try{const last=JSON.parse(localStorage.getItem('floyii_last')||'null');if(last&&last.url&&Date.now()-last.time<60000){showToast('Нажми 🏠 для возврата на Floyii');}}catch(e){}
 applyTheme();renderShortcuts();syncUI();
 if(tabCount)tabCount.textContent='1';
 </script>
 </body>
-</html>
+</html>     
