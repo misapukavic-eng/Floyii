@@ -2,155 +2,159 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0814">
 <title>Floyii</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:#0a0814;color:#e4e2f0;font-family:system-ui,sans-serif;height:100vh;overflow:hidden;font-size:14px}
-#splash{position:fixed;inset:0;background:#0a0814;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
-#splash.hide{opacity:0;pointer-events:none}
-.logo{width:120px;height:120px;background:linear-gradient(135deg,#1a1838,#262246);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:800;color:#8b5cf6;box-shadow:0 20px 60px rgba(139,92,246,.4);margin-bottom:20px;position:relative}
-.logo::after{content:'';position:absolute;bottom:18px;right:18px;width:16px;height:16px;background:#5ec28a;border-radius:50%}
-.title{font-size:36px;font-weight:800;margin-bottom:8px}
-.sub{font-size:12px;color:#5a5778;letter-spacing:3px;margin-bottom:30px}
-.loader{width:180px;height:4px;background:#1a1838;border-radius:2px;overflow:hidden}
-.loader-bar{height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#5ec28a);animation:load 2s ease forwards}
-@keyframes load{to{width:100%}}
-#app{display:flex;flex-direction:column;height:100vh}
-#topBar{display:flex;align-items:center;gap:6px;padding:10px;background:rgba(18,16,42,.8);border-bottom:1px solid #2a2650}
-#urlWrap{flex:1;display:flex;align-items:center;gap:4px;background:rgba(26,24,56,.6);border-radius:20px;padding:8px 12px;border:1px solid #2a2650}
-#urlWrap::before{content:'';width:8px;height:8px;background:#8b5cf6;border-radius:50%}
-#urlBar{flex:1;background:transparent;border:none;color:#e4e2f0;font-size:14px;min-width:0}
-.url-btn,.nav-btn{background:transparent;border:none;color:#8a87a8;font-size:16px;padding:6px;cursor:pointer;border-radius:8px}
-.nav-btn{background:rgba(26,24,56,.6);border:1px solid #2a2650;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px}
-#content{flex:1;position:relative;overflow:hidden}
-#startPage{position:absolute;inset:0;background:#0a0814;display:flex;flex-direction:column;align-items:center;padding:30px 20px;overflow-y:auto}
-#startPage.hidden{display:none}
-.brand{text-align:center;margin-bottom:20px}
-.brand-logo{width:60px;height:60px;background:#1a1838;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:30px;font-weight:800;color:#8b5cf6;border:1px solid #2a2650;position:relative}
-.brand-logo::after{content:'';position:absolute;bottom:10px;right:10px;width:10px;height:10px;background:#5ec28a;border-radius:50%}
+html,body{background:#0a0814;color:#e4e2f0;font-family:system-ui,sans-serif;height:100%;overflow:hidden;font-size:14px}
+#splash{position:fixed;left:0;top:0;right:0;bottom:0;background:#0a0814;z-index:9999;text-align:center;padding-top:30vh}
+#splash.hide{display:none}
+.logo{width:120px;height:120px;background:#1a1838;border-radius:28px;display:inline-block;line-height:120px;font-size:60px;font-weight:800;color:#8b5cf6}
+.title{font-size:36px;font-weight:800;margin-top:20px}
+.sub{font-size:12px;color:#5a5778;letter-spacing:3px;margin-top:8px}
+#app{display:none;height:100%}
+#app.show{display:block}
+#topBar{padding:10px;background:#12102a;border-bottom:1px solid #2a2650}
+#urlWrap{display:table;width:100%;background:#1a1838;border-radius:20px;padding:8px 12px;border:1px solid #2a2650}
+#urlBar{width:100%;background:transparent;border:none;color:#e4e2f0;font-size:14px}
+.btn{background:transparent;border:none;color:#8a87a8;font-size:16px;padding:6px;cursor:pointer}
+.nav-btn{background:#1a1838;border:1px solid #2a2650;width:36px;height:36px;border-radius:10px;color:#e4e2f0;font-size:14px;cursor:pointer;display:inline-block;text-align:center;line-height:36px}
+#content{position:relative;height:calc(100% - 60px);overflow-y:auto}
+#startPage{padding:30px 20px;text-align:center}
+.brand-logo{width:60px;height:60px;background:#1a1838;border-radius:16px;display:inline-block;line-height:60px;font-size:30px;font-weight:800;color:#8b5cf6;border:1px solid #2a2650;margin-bottom:10px}
 .brand h1{font-size:28px;font-weight:800}
-.brand p{color:#5a5778;font-size:11px}
-.quote{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:12px;padding:12px 16px;margin-bottom:16px;max-width:400px;width:100%;text-align:center;font-style:italic;font-size:12px;color:#8a87a8}
-#startSearch{width:100%;max-width:400px;background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:20px;padding:12px 18px;font-size:14px;color:#e4e2f0;margin-bottom:20px}
-.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:360px}
-.shortcut{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
-.shortcut .icon{width:56px;height:56px;background:rgba(26,24,56,.6);border:1px solid #2a2650;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
-.shortcut .label{font-size:10px;color:#8a87a8;text-align:center}
+.brand p{color:#5a5778;font-size:11px;margin-top:4px}
+.quote{background:#1a1838;border:1px solid #2a2650;border-radius:12px;padding:12px 16px;margin:16px auto;max-width:400px;font-style:italic;font-size:12px;color:#8a87a8}
+#startSearch{width:100%;max-width:400px;background:#1a1838;border:1px solid #2a2650;border-radius:20px;padding:12px 18px;font-size:14px;color:#e4e2f0;margin:16px auto}
+.shortcuts{text-align:center;max-width:360px;margin:0 auto}
+.shortcut{display:inline-block;width:70px;margin:8px 4px;cursor:pointer;text-align:center}
+.shortcut .icon{width:56px;height:56px;background:#1a1838;border:1px solid #2a2650;border-radius:14px;display:inline-block;line-height:56px;font-size:22px;font-weight:700;color:#e4e2f0}
+.shortcut .label{font-size:10px;color:#8a87a8;display:block;margin-top:4px}
 .shortcut.add-new .icon{background:transparent;border:2px dashed #2a2650;color:#5a5778}
-#fabGroup{position:fixed;right:16px;bottom:25px;display:flex;flex-direction:column;gap:10px;z-index:50}
-.fab{width:46px;height:46px;border-radius:50%;background:rgba(26,24,56,.7);border:1px solid #2a2650;display:flex;align-items:center;justify-content:center;font-size:18px;color:#e4e2f0;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#fabGroup{position:fixed;right:16px;bottom:25px;z-index:50}
+.fab{width:46px;height:46px;border-radius:50%;background:#1a1838;border:1px solid #2a2650;display:block;margin-bottom:10px;font-size:18px;color:#e4e2f0;cursor:pointer;text-align:center;line-height:46px}
 .fab.profile{border:2px solid #8b5cf6;color:#4a90e2}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.25s}
-.modal-overlay.active{opacity:1;pointer-events:auto}
-.modal{background:#12102a;width:100%;max-height:85vh;border-radius:20px 20px 0 0;padding:20px;transform:translateY(100%);transition:.35s;overflow-y:auto}
-.modal-overlay.active .modal{transform:translateY(0)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #2a2650}
-.modal-head h2{font-size:18px}
-.close-btn{background:none;border:none;color:#8a87a8;font-size:24px;cursor:pointer;padding:4px 8px}
-.section{background:rgba(26,24,56,.5);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #2a2650}
+.modal-overlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:100;display:none}
+.modal-overlay.active{display:block}
+.modal{position:fixed;left:0;right:0;bottom:0;background:#12102a;max-height:85vh;border-radius:20px 20px 0 0;padding:20px;overflow-y:auto}
+.modal-head{border-bottom:1px solid #2a2650;padding-bottom:12px;margin-bottom:16px}
+.modal-head h2{font-size:18px;display:inline-block}
+.close-btn{background:none;border:none;color:#8a87a8;font-size:24px;cursor:pointer;float:right}
+.section{background:#1a1838;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #2a2650}
 .section-title{font-size:11px;font-weight:700;color:#8b5cf6;text-transform:uppercase;margin-bottom:10px}
-.setting-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #2a2650}
+.setting-row{padding:8px 0;border-bottom:1px solid #2a2650}
 .setting-row:last-child{border-bottom:none}
 .setting-name{font-size:13px;color:#e4e2f0}
 .setting-desc{font-size:10px;color:#5a5778}
-.toggle{width:42px;height:22px;background:#0a0814;border-radius:11px;position:relative;cursor:pointer;border:1px solid #2a2650}
+.toggle{width:42px;height:22px;background:#0a0814;border-radius:11px;position:relative;cursor:pointer;border:1px solid #2a2650;display:inline-block;float:right}
 .toggle.on{background:#8b5cf6;border-color:#8b5cf6}
 .toggle::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.25s}
 .toggle.on::after{left:22px}
-.theme-grid,.season-grid{display:grid;gap:8px}
-.theme-grid{grid-template-columns:repeat(5,1fr)}
-.season-grid{grid-template-columns:repeat(4,1fr)}
-.swatch{aspect-ratio:1;border-radius:10px;cursor:pointer;border:2px solid transparent;overflow:hidden;display:flex}
+.theme-grid,.season-grid{text-align:center}
+.swatch{display:inline-block;width:40px;height:40px;border-radius:10px;cursor:pointer;border:2px solid transparent;margin:4px;overflow:hidden}
 .swatch.active{border-color:#8b5cf6}
-.swatch>div{flex:1}
-.season-btn{background:rgba(10,8,20,.5);border:1px solid #2a2650;border-radius:10px;padding:10px 6px;cursor:pointer;text-align:center;color:#e4e2f0}
+.swatch .l{width:50%;height:40px;float:left}
+.swatch .r{width:50%;height:40px;float:right}
+.season-btn{display:inline-block;width:60px;background:#12102a;border:1px solid #2a2650;border-radius:10px;padding:8px 4px;cursor:pointer;text-align:center;color:#e4e2f0;margin:4px}
 .season-btn.active{border-color:#8b5cf6;background:rgba(139,92,246,.2)}
-.season-btn .icon{font-size:22px}
-.season-btn .name{font-size:10px;color:#8a87a8;margin-top:4px}
+.season-btn .icon{font-size:22px;display:block}
+.season-btn .name{font-size:10px;color:#8a87a8;margin-top:4px;display:block}
 .apply-btn{width:100%;background:#8b5cf6;color:#fff;border:none;padding:14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-top:10px}
-.profile-card{background:linear-gradient(135deg,#8b5cf6,#6d4bd1);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px}
-.profile-avatar{width:80px;height:80px;background:#12102a;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid #1a1838}
+.profile-card{background:#8b5cf6;border-radius:16px;padding:24px;text-align:center;margin-bottom:16px}
+.profile-avatar{width:80px;height:80px;background:#12102a;border-radius:50%;display:inline-block;line-height:80px;font-size:40px;border:3px solid #1a1838;margin-bottom:10px}
 .profile-name{font-size:20px;font-weight:700;color:#fff}
 .profile-status{font-size:11px;color:rgba(255,255,255,.7)}
-.profile-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.action-btn{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:10px;padding:12px 6px;cursor:pointer;text-align:center;color:#e4e2f0}
-.action-btn .icon{font-size:18px}
-.action-btn .label{font-size:9px;color:#8a87a8;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.stat{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:10px;padding:12px;text-align:center}
-.stat-num{font-size:22px;font-weight:700;color:#8b5cf6}
-.stat-label{font-size:9px;color:#8a87a8;text-transform:uppercase}
-.menu-list{display:flex;flex-direction:column;gap:6px}
-.menu-item{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:10px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px;color:#e4e2f0}
+.profile-actions{text-align:center;margin-bottom:16px}
+.action-btn{display:inline-block;width:70px;background:#1a1838;border:1px solid #2a2650;border-radius:10px;padding:12px 6px;cursor:pointer;text-align:center;color:#e4e2f0;margin:4px}
+.action-btn .icon{font-size:18px;display:block}
+.action-btn .label{font-size:9px;color:#8a87a8;margin-top:4px;display:block}
+.stats{text-align:center;margin-bottom:16px}
+.stat{display:inline-block;width:90px;background:#1a1838;border:1px solid #2a2650;border-radius:10px;padding:12px;text-align:center;margin:4px}
+.stat-num{font-size:22px;font-weight:700;color:#8b5cf6;display:block}
+.stat-label{font-size:9px;color:#8a87a8;text-transform:uppercase;display:block}
+.menu-list{margin-bottom:16px}
+.menu-item{background:#1a1838;border:1px solid #2a2650;border-radius:10px;padding:12px;cursor:pointer;color:#e4e2f0;margin-bottom:6px}
 .menu-item.danger{color:#e85d75}
-.chat-area{min-height:180px;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.msg{padding:10px 14px;border-radius:14px;max-width:85%;font-size:13px;line-height:1.4}
-.msg.user{background:#8b5cf6;color:#fff;align-self:flex-end}
-.msg.ai{background:rgba(26,24,56,.6);border:1px solid #2a2650;align-self:flex-start}
-.chat-input-row{display:flex;gap:8px}
-.chat-input{flex:1;background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:20px;padding:10px 14px;color:#e4e2f0;font-size:13px}
-.send-btn{background:#8b5cf6;border:none;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer}
-.list-item{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:10px;margin-bottom:6px;cursor:pointer}
-.li-icon{width:32px;height:32px;background:#1a1838;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-.li-body{flex:1;min-width:0}
-.li-title{font-size:12px;color:#e4e2f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li-url{font-size:10px;color:#5a5778;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li-del{background:none;border:none;color:#e85d75;font-size:18px;cursor:pointer}
+.chat-area{min-height:180px;max-height:50vh;overflow-y:auto;margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:14px;max-width:85%;font-size:13px;line-height:1.4;margin-bottom:8px;display:block}
+.msg.user{background:#8b5cf6;color:#fff;float:right;clear:both}
+.msg.ai{background:#1a1838;border:1px solid #2a2650;float:left;clear:both}
+.chat-input-row{display:table;width:100%}
+.chat-input{width:100%;background:#1a1838;border:1px solid #2a2650;border-radius:20px;padding:10px 14px;color:#e4e2f0;font-size:13px}
+.send-btn{background:#8b5cf6;border:none;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;float:right}
+.list-item{display:block;background:#1a1838;border:1px solid #2a2650;border-radius:10px;padding:12px;margin-bottom:6px;cursor:pointer}
+.li-icon{display:inline-block;width:32px;height:32px;background:#2a2650;border-radius:8px;text-align:center;line-height:32px;font-weight:700;font-size:13px;margin-right:10px}
+.li-title{font-size:12px;color:#e4e2f0;display:block}
+.li-url{font-size:10px;color:#5a5778;display:block}
+.li-del{background:none;border:none;color:#e85d75;font-size:18px;cursor:pointer;float:right}
 .editor-section{margin-bottom:14px}
-.editor-label{font-size:10px;font-weight:700;color:#8a87a8;text-transform:uppercase;margin-bottom:6px}
-.editor-input{width:100%;background:rgba(10,8,20,.5);border:1px solid #2a2650;border-radius:10px;padding:10px;font-size:13px;color:#e4e2f0}
-.prefix-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.prefix-btn{background:rgba(10,8,20,.5);border:1px solid #2a2650;padding:8px 12px;border-radius:8px;font-size:11px;color:#e4e2f0;cursor:pointer}
+.editor-label{font-size:10px;font-weight:700;color:#8a87a8;text-transform:uppercase;margin-bottom:6px;display:block}
+.editor-input{width:100%;background:#12102a;border:1px solid #2a2650;border-radius:10px;padding:10px;font-size:13px;color:#e4e2f0}
+.prefix-grid{text-align:center;margin-bottom:8px}
+.prefix-btn{display:inline-block;background:#12102a;border:1px solid #2a2650;padding:8px 12px;border-radius:8px;font-size:11px;color:#e4e2f0;cursor:pointer;margin:3px}
 .prefix-btn.active{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
-.font-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.font-btn{background:rgba(26,24,56,.5);border:2px solid #2a2650;border-radius:10px;padding:12px;cursor:pointer;text-align:center}
+.font-grid{text-align:center}
+.font-btn{display:inline-block;width:120px;background:#1a1838;border:2px solid #2a2650;border-radius:10px;padding:12px;cursor:pointer;text-align:center;margin:4px}
 .font-btn.active{border-color:#8b5cf6}
-.font-preview{font-size:16px;margin-bottom:2px}
-.font-label{font-size:9px;color:#8a87a8;text-transform:uppercase}
-#editorModal{position:fixed;inset:0;background:#0a0814;z-index:300;display:none;flex-direction:column}
-.editor-header{padding:12px;background:#12102a;border-bottom:1px solid #2a2650;display:flex;justify-content:space-between;align-items:center}
-.editor-tabs{display:flex;gap:4px;padding:8px;background:#12102a;border-bottom:1px solid #2a2650;overflow-x:auto}
-.editor-tab{padding:6px 12px;border-radius:6px;background:rgba(26,24,56,.5);color:#8a87a8;font-size:11px;cursor:pointer;white-space:nowrap;border:1px solid transparent}
+.font-preview{font-size:16px;margin-bottom:2px;display:block}
+.font-label{font-size:9px;color:#8a87a8;text-transform:uppercase;display:block}
+#editorModal{position:fixed;left:0;top:0;right:0;bottom:0;background:#0a0814;z-index:300;display:none}
+#editorModal.active{display:block}
+.editor-header{padding:12px;background:#12102a;border-bottom:1px solid #2a2650}
+.editor-header h2{font-size:17px;display:inline-block}
+.editor-tabs{padding:8px;background:#12102a;border-bottom:1px solid #2a2650;text-align:center}
+.editor-tab{display:inline-block;padding:6px 12px;border-radius:6px;background:#1a1838;color:#8a87a8;font-size:11px;cursor:pointer;margin:0 4px;border:1px solid transparent}
 .editor-tab.active{background:#8b5cf6;color:#fff}
-.editor-canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:15px;background:#000}
+.editor-canvas-wrap{text-align:center;padding:15px;background:#000;height:50vh;overflow:hidden}
 #editorCanvas{max-width:100%;max-height:100%}
-.editor-tools{padding:10px;background:#12102a;border-top:1px solid #2a2650;display:flex;flex-direction:column;gap:6px;max-height:35vh;overflow-y:auto}
-.slider-group{display:flex;align-items:center;gap:6px}
-.slider-group label{width:60px;font-size:10px;color:#8a87a8}
-.slider-group input{flex:1;accent-color:#8b5cf6}
-.editor-actions{display:flex;gap:6px;margin-top:4px}
-.editor-btn{flex:1;padding:10px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font-size:12px}
+.editor-tools{padding:10px;background:#12102a;border-top:1px solid #2a2650;max-height:35vh;overflow-y:auto}
+.slider-group{margin-bottom:8px}
+.slider-group label{font-size:10px;color:#8a87a8;display:block;margin-bottom:4px}
+.slider-group input{width:100%;accent-color:#8b5cf6}
+.editor-actions{text-align:center;margin-top:8px}
+.editor-btn{display:inline-block;width:30%;padding:10px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font-size:12px;margin:0 1%}
 .btn-save{background:#8b5cf6;color:#fff}
 .btn-cancel{background:#1a1838;color:#e4e2f0;border:1px solid #2a2650}
-.filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.filter-btn{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:8px;padding:8px 4px;cursor:pointer;text-align:center;color:#e4e2f0;font-size:10px}
+.filter-grid{text-align:center}
+.filter-btn{display:inline-block;width:70px;background:#1a1838;border:1px solid #2a2650;border-radius:8px;padding:8px 4px;cursor:pointer;text-align:center;color:#e4e2f0;font-size:10px;margin:3px}
 .filter-btn.active{border-color:#8b5cf6;background:rgba(139,92,246,.2)}
-.filter-preview{width:100%;aspect-ratio:1;border-radius:6px;margin-bottom:4px;background:#333}
-.transform-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.transform-btn{background:rgba(26,24,56,.5);border:1px solid #2a2650;border-radius:8px;padding:10px 4px;cursor:pointer;text-align:center;color:#e4e2f0;font-size:10px}
-.transform-btn .icon{font-size:18px;margin-bottom:2px}
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(26,24,56,.95);color:#e4e2f0;padding:10px 18px;border-radius:10px;font-size:12px;z-index:400;opacity:0;transition:.3s;border:1px solid #2a2650}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.filter-preview{width:100%;height:40px;border-radius:6px;margin-bottom:4px;background:#333}
+.transform-grid{text-align:center}
+.transform-btn{display:inline-block;width:70px;background:#1a1838;border:1px solid #2a2650;border-radius:8px;padding:10px 4px;cursor:pointer;text-align:center;color:#e4e2f0;font-size:10px;margin:3px}
+.transform-btn .icon{font-size:18px;display:block;margin-bottom:2px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1838;color:#e4e2f0;padding:10px 18px;border-radius:10px;font-size:12px;z-index:400;border:1px solid #2a2650;display:none}
+#toast.show{display:block}
 </style>
 </head>
 <body>
 
-<div id="splash"><div class="logo">F</div><div class="title">Floyii</div><div class="sub">БРАУЗЕР</div><div class="loader"><div class="loader-bar"></div></div></div>
+<div id="splash"><div class="logo">F</div><div class="title">Floyii</div><div class="sub">БРАУЗЕР</div></div>
 
 <div id="app">
 <div id="topBar">
-<div id="urlWrap"><input type="text" id="urlBar" placeholder="Поиск или адрес"><button class="url-btn" id="btnVoice">🎤</button><button class="url-btn" id="btnIntellect">✨</button><button class="url-btn" id="btnBookmark">☆</button></div>
+<div id="urlWrap"><input type="text" id="urlBar" placeholder="Поиск или адрес"></div>
+<button class="btn" id="btnVoice">🎤</button>
+<button class="btn" id="btnIntellect">✨</button>
+<button class="btn" id="btnBookmark">☆</button>
 <button class="nav-btn" id="btnHome">🏠</button>
 <button class="nav-btn" id="btnTabs">▦</button>
 </div>
 <div id="content">
 <div id="startPage">
 <div class="brand"><div class="brand-logo">F</div><h1>Floyii</h1><p>браузер</p></div>
-<div class="quote" id="dailyQuote">Загрузка...</div>
+<div class="quote" id="dailyQuote">Логика приведёт вас от А к Б, воображение — куда угодно.</div>
 <input type="text" id="startSearch" placeholder="Поиск или спроси Floyii...">
-<div class="shortcuts" id="shortcutsGrid"></div>
+<div class="shortcuts" id="shortcutsGrid">
+<div class="shortcut" data-url="https://ru.wikipedia.org"><div class="icon">W</div><span class="label">Wikipedia</span></div>
+<div class="shortcut" data-url="https://github.com"><div class="icon">G</div><span class="label">GitHub</span></div>
+<div class="shortcut" data-url="https://habr.com"><div class="icon">H</div><span class="label">Habr</span></div>
+<div class="shortcut" data-url="https://yandex.ru"><div class="icon">Я</div><span class="label">Яндекс</span></div>
+<div class="shortcut" data-url="https://developer.mozilla.org"><div class="icon">M</div><span class="label">MDN</span></div>
+<div class="shortcut" data-url="https://example.com"><div class="icon">E</div><span class="label">Example</span></div>
+<div class="shortcut" data-url="https://duckduckgo.com"><div class="icon">D</div><span class="label">DuckDuckGo</span></div>
+<div class="shortcut add-new" id="addShortcutBtn"><div class="icon">+</div><span class="label">Добавить</span></div>
+</div>
 </div>
 </div>
 </div>
@@ -158,80 +162,80 @@ html,body{background:#0a0814;color:#e4e2f0;font-family:system-ui,sans-serif;heig
 <div id="fabGroup"><button class="fab" id="settingsFab">⚙</button><button class="fab profile" id="profileFab">👤</button></div>
 
 <div class="modal-overlay" id="settingsModal"><div class="modal">
-<div class="modal-head"><h2>Настройки</h2><button class="close-btn" onclick="closeModal('settingsModal')">×</button></div>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('settingsModal')">×</button><h2>Настройки</h2></div>
 <div class="section"><div class="section-title">🎨 Оформление</div>
 <div class="theme-grid">
-<div class="swatch active" data-theme="violet" onclick="setTheme('violet')"><div style="background:#0a0814"></div><div style="background:#8b5cf6"></div></div>
-<div class="swatch" data-theme="midnight" onclick="setTheme('midnight')"><div style="background:#0a0e1a"></div><div style="background:#4a7fd6"></div></div>
-<div class="swatch" data-theme="nord" onclick="setTheme('nord')"><div style="background:#2e3440"></div><div style="background:#88c0d0"></div></div>
-<div class="swatch" data-theme="mono" onclick="setTheme('mono')"><div style="background:#111"></div><div style="background:#aaa"></div></div>
-<div class="swatch" data-theme="sepia" onclick="setTheme('sepia')"><div style="background:#2a211a"></div><div style="background:#c9a26b"></div></div>
+<div class="swatch active" data-theme="violet"><span class="l" style="background:#0a0814"></span><span class="r" style="background:#8b5cf6"></span></div>
+<div class="swatch" data-theme="midnight"><span class="l" style="background:#0a0e1a"></span><span class="r" style="background:#4a7fd6"></span></div>
+<div class="swatch" data-theme="nord"><span class="l" style="background:#2e3440"></span><span class="r" style="background:#88c0d0"></span></div>
+<div class="swatch" data-theme="mono"><span class="l" style="background:#111111"></span><span class="r" style="background:#aaaaaa"></span></div>
+<div class="swatch" data-theme="sepia"><span class="l" style="background:#2a211a"></span><span class="r" style="background:#c9a26b"></span></div>
 </div></div>
 <div class="section"><div class="section-title">🥤 Настроение</div>
 <div class="season-grid">
-<div class="season-btn" data-season="winter" onclick="setSeason('winter')"><div class="icon">❄</div><div class="name">Зима</div></div>
-<div class="season-btn" data-season="spring" onclick="setSeason('spring')"><div class="icon">🌸</div><div class="name">Весна</div></div>
-<div class="season-btn" data-season="summer" onclick="setSeason('summer')"><div class="icon">☀</div><div class="name">Лето</div></div>
-<div class="season-btn" data-season="autumn" onclick="setSeason('autumn')"><div class="icon">🍂</div><div class="name">Осень</div></div>
-<div class="season-btn" data-season="coke" onclick="setSeason('coke')"><div class="icon">🥤</div><div class="name">Кола</div></div>
-<div class="season-btn" data-season="beer" onclick="setSeason('beer')"><div class="icon">🍺</div><div class="name">Пиво</div></div>
-<div class="season-btn" data-season="vodka" onclick="setSeason('vodka')"><div class="icon">🍶</div><div class="name">Водка</div></div>
-<div class="season-btn" data-season="wine" onclick="setSeason('wine')"><div class="icon">🍷</div><div class="name">Вино</div></div>
-<div class="season-btn" data-season="sprite" onclick="setSeason('sprite')"><div class="icon">🧊</div><div class="name">Спрайт</div></div>
-<div class="season-btn" data-season="fanta" onclick="setSeason('fanta')"><div class="icon">🍊</div><div class="name">Фанта</div></div>
-<div class="season-btn" data-season="rain" onclick="setSeason('rain')"><div class="icon">🌧️</div><div class="name">Дождь</div></div>
-<div class="season-btn" data-season="none" onclick="setSeason('none')"><div class="icon">✕</div><div class="name">Выкл</div></div>
+<div class="season-btn" data-season="winter"><span class="icon">❄</span><span class="name">Зима</span></div>
+<div class="season-btn" data-season="spring"><span class="icon">🌸</span><span class="name">Весна</span></div>
+<div class="season-btn" data-season="summer"><span class="icon">☀</span><span class="name">Лето</span></div>
+<div class="season-btn" data-season="autumn"><span class="icon">🍂</span><span class="name">Осень</span></div>
+<div class="season-btn" data-season="coke"><span class="icon">🥤</span><span class="name">Кола</span></div>
+<div class="season-btn" data-season="beer"><span class="icon">🍺</span><span class="name">Пиво</span></div>
+<div class="season-btn" data-season="vodka"><span class="icon">🍶</span><span class="name">Водка</span></div>
+<div class="season-btn" data-season="wine"><span class="icon">🍷</span><span class="name">Вино</span></div>
+<div class="season-btn" data-season="sprite"><span class="icon">🧊</span><span class="name">Спрайт</span></div>
+<div class="season-btn" data-season="fanta"><span class="icon">🍊</span><span class="name">Фанта</span></div>
+<div class="season-btn" data-season="rain"><span class="icon">🌧</span><span class="name">Дождь</span></div>
+<div class="season-btn" data-season="none"><span class="icon">✕</span><span class="name">Выкл</span></div>
 </div></div>
 <div class="section"><div class="section-title">🎬 Производительность</div>
-<div class="setting-row"><div><div class="setting-name">Плавные анимации</div></div><div class="toggle on" id="tAnim" onclick="toggleSetting('animations')"></div></div>
-<div class="setting-row"><div><div class="setting-name">Энергосбережение</div></div><div class="toggle" id="tPower" onclick="toggleSetting('powerSave')"></div></div>
+<div class="setting-row"><span class="setting-name">Плавные анимации</span><div class="toggle on" id="tAnimations"></div></div>
+<div class="setting-row"><span class="setting-name">Энергосбережение</span><div class="toggle" id="tPowerSave"></div></div>
 </div>
 <div class="section"><div class="section-title">🤖 Floyii Intellect</div>
-<div class="setting-row"><div><div class="setting-name">ИИ-помощник</div></div><div class="toggle on" id="tAi" onclick="toggleSetting('ai')"></div></div>
-<div class="setting-row"><div><div class="setting-name">Голосовой ввод</div></div><div class="toggle on" id="tVoice" onclick="toggleSetting('voice')"></div></div>
-<div class="setting-row"><div><div class="setting-name">Авто-ответы</div></div><div class="toggle on" id="tAuto" onclick="toggleSetting('autoAi')"></div></div>
+<div class="setting-row"><span class="setting-name">ИИ-помощник</span><div class="toggle on" id="tAi"></div></div>
+<div class="setting-row"><span class="setting-name">Голосовой ввод</span><div class="toggle on" id="tVoice"></div></div>
+<div class="setting-row"><span class="setting-name">Авто-ответы</span><div class="toggle on" id="tAutoAi"></div></div>
 </div>
-<button class="apply-btn" onclick="saveAndClose()">Применить</button>
+<button class="apply-btn" id="applySettings">Применить</button>
 </div></div>
 
 <div class="modal-overlay" id="profileModal"><div class="modal">
-<div class="modal-head"><h2>Профиль</h2><button class="close-btn" onclick="closeModal('profileModal')">×</button></div>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('profileModal')">×</button><h2>Профиль</h2></div>
 <div id="profileContent"></div>
 </div></div>
 
 <div class="modal-overlay" id="chatModal"><div class="modal">
-<div class="modal-head"><h2>Floyii Intellect</h2><button class="close-btn" onclick="closeModal('chatModal')">×</button></div>
-<div class="chat-area" id="chatHistory"><div class="msg ai">Привет! Я Floyii Intellect. Скажи «открой ...» или «найди ...»</div></div>
-<div class="chat-input-row"><input type="text" class="chat-input" id="chatInput" placeholder="Спроси..."><button class="send-btn" onclick="sendChat()">➤</button></div>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('chatModal')">×</button><h2>Floyii Intellect</h2></div>
+<div class="chat-area" id="chatHistory"><span class="msg ai">Привет! Скажи «открой ...» или «найди ...»</span></div>
+<div class="chat-input-row"><input type="text" class="chat-input" id="chatInput" placeholder="Спроси..."><button class="send-btn" id="chatSend">➤</button></div>
 </div></div>
 
 <div class="modal-overlay" id="bookmarksModal"><div class="modal">
-<div class="modal-head"><h2>Закладки</h2><button class="close-btn" onclick="closeModal('bookmarksModal')">×</button></div>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('bookmarksModal')">×</button><h2>Закладки</h2></div>
 <div id="bookmarksBody"></div>
 </div></div>
 
 <div class="modal-overlay" id="historyModal"><div class="modal">
-<div class="modal-head"><h2>История</h2><button class="close-btn" onclick="closeModal('historyModal')">×</button></div>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('historyModal')">×</button><h2>История</h2></div>
 <div id="historyBody"></div>
 </div></div>
 
 <div class="modal-overlay" id="addShortcutModal"><div class="modal">
-<div class="modal-head"><h2>Добавить ярлык</h2><button class="close-btn" onclick="closeModal('addShortcutModal')">×</button></div>
-<div class="editor-section"><div class="editor-label">Название</div><input type="text" class="editor-input" id="scName"></div>
-<div class="editor-section"><div class="editor-label">URL</div><input type="text" class="editor-input" id="scUrl"></div>
-<div class="editor-section"><div class="editor-label">Иконка</div><input type="text" class="editor-input" id="scIcon" maxlength="2"></div>
-<button class="apply-btn" onclick="saveShortcut()">Добавить</button>
+<div class="modal-head"><button class="close-btn" onclick="closeModal('addShortcutModal')">×</button><h2>Добавить ярлык</h2></div>
+<div class="editor-section"><span class="editor-label">Название</span><input type="text" class="editor-input" id="scName"></div>
+<div class="editor-section"><span class="editor-label">URL</span><input type="text" class="editor-input" id="scUrl"></div>
+<div class="editor-section"><span class="editor-label">Иконка</span><input type="text" class="editor-input" id="scIcon" maxlength="2"></div>
+<button class="apply-btn" id="saveShortcutBtn">Добавить</button>
 </div></div>
 
 <div id="editorModal">
-<div class="editor-header"><h2>Редактор фото</h2><button class="close-btn" onclick="closeEditor()">×</button></div>
+<div class="editor-header"><button class="close-btn" onclick="closeEditor()">×</button><h2>Редактор фото</h2></div>
 <div class="editor-tabs">
-<div class="editor-tab active" onclick="switchTab('adjust',this)">🎨 Цвет</div>
-<div class="editor-tab" onclick="switchTab('filters',this)">✨ Фильтры</div>
-<div class="editor-tab" onclick="switchTab('transform',this)">🔄 Трансформ</div>
+<div class="editor-tab active" data-tab="adjust">🎨 Цвет</div>
+<div class="editor-tab" data-tab="filters">✨ Фильтры</div>
+<div class="editor-tab" data-tab="transform">🔄 Трансформ</div>
 </div>
 <div class="editor-canvas-wrap"><canvas id="editorCanvas"></canvas></div>
-<div class="editor-tools" id="editorTools">
+<div class="editor-tools">
 <div id="adjustPanel">
 <div class="slider-group"><label>Яркость</label><input type="range" id="eBright" min="0" max="200" value="100"></div>
 <div class="slider-group"><label>Контраст</label><input type="range" id="eContrast" min="0" max="200" value="100"></div>
@@ -242,28 +246,28 @@ html,body{background:#0a0814;color:#e4e2f0;font-family:system-ui,sans-serif;heig
 </div>
 <div id="filtersPanel" style="display:none">
 <div class="filter-grid">
-<div class="filter-btn active" onclick="setFilter('none',this)"><div class="filter-preview" style="background:#888"></div>Оригинал</div>
-<div class="filter-btn" onclick="setFilter('grayscale(100%)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#333,#999)"></div>Ч/Б</div>
-<div class="filter-btn" onclick="setFilter('sepia(100%)',this)"><div class="filter-preview" style="background:#d4a574"></div>Сепия</div>
-<div class="filter-btn" onclick="setFilter('contrast(150%) saturate(120%)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#ff6b6b,#4ecdc4)"></div>Яркий</div>
-<div class="filter-btn" onclick="setFilter('brightness(80%) contrast(120%)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#2c3e50,#4ca1af)"></div>Тёмный</div>
-<div class="filter-btn" onclick="setFilter('hue-rotate(90deg)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#667eea,#764ba2)"></div>Неон</div>
-<div class="filter-btn" onclick="setFilter('invert(100%)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#fff,#000)"></div>Негатив</div>
-<div class="filter-btn" onclick="setFilter('blur(2px)',this)"><div class="filter-preview" style="background:linear-gradient(135deg,#a8edea,#fed6e3)"></div>Мягкий</div>
+<div class="filter-btn active" data-filter="none"><div class="filter-preview" style="background:#888"></div>Оригинал</div>
+<div class="filter-btn" data-filter="grayscale(1)"><div class="filter-preview" style="background:#666"></div>Ч/Б</div>
+<div class="filter-btn" data-filter="sepia(1)"><div class="filter-preview" style="background:#d4a574"></div>Сепия</div>
+<div class="filter-btn" data-filter="contrast(1.5) saturate(1.2)"><div class="filter-preview" style="background:#ff6b6b"></div>Яркий</div>
+<div class="filter-btn" data-filter="brightness(0.8) contrast(1.2)"><div class="filter-preview" style="background:#2c3e50"></div>Тёмный</div>
+<div class="filter-btn" data-filter="hue-rotate(90deg)"><div class="filter-preview" style="background:#667eea"></div>Неон</div>
+<div class="filter-btn" data-filter="invert(1)"><div class="filter-preview" style="background:#fff"></div>Негатив</div>
+<div class="filter-btn" data-filter="blur(2px)"><div class="filter-preview" style="background:#a8edea"></div>Мягкий</div>
 </div>
 </div>
 <div id="transformPanel" style="display:none">
 <div class="transform-grid">
-<div class="transform-btn" onclick="rotateImg(-90)"><div class="icon">↺</div>Влево</div>
-<div class="transform-btn" onclick="rotateImg(90)"><div class="icon">↻</div>Вправо</div>
-<div class="transform-btn" onclick="flipImg('h')"><div class="icon">↔</div>Горизонт</div>
-<div class="transform-btn" onclick="flipImg('v')"><div class="icon">↕</div>Верт</div>
+<div class="transform-btn" id="rotLeft"><span class="icon">↺</span>Влево</div>
+<div class="transform-btn" id="rotRight"><span class="icon">↻</span>Вправо</div>
+<div class="transform-btn" id="flipH"><span class="icon">↔</span>Горизонт</div>
+<div class="transform-btn" id="flipV"><span class="icon">↕</span>Верт</div>
 </div>
 </div>
 <div class="editor-actions">
-<button class="editor-btn btn-cancel" onclick="document.getElementById('fileInput').click()">📁 Выбрать</button>
-<button class="editor-btn btn-cancel" onclick="resetEditor()">↺ Сброс</button>
-<button class="editor-btn btn-save" onclick="saveImage()">💾 Сохранить</button>
+<button class="editor-btn btn-cancel" id="chooseFile">📁 Выбрать</button>
+<button class="editor-btn btn-cancel" id="resetEd">↺ Сброс</button>
+<button class="editor-btn btn-save" id="saveImg">💾 Сохранить</button>
 </div>
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 </div>
@@ -272,247 +276,337 @@ html,body{background:#0a0814;color:#e4e2f0;font-family:system-ui,sans-serif;heig
 <div id="toast"></div>
 
 <script>
-try{
-var $=function(id){return document.getElementById(id)};
-var THEMES={violet:{bg:'#0a0814',accent:'#8b5cf6'},midnight:{bg:'#0a0e1a',accent:'#4a7fd6'},nord:{bg:'#2e3440',accent:'#88c0d0'},mono:{bg:'#111',accent:'#aaa'},sepia:{bg:'#2a211a',accent:'#c9a26b'}};
+// === ПРОСТЫЕ УТИЛИТЫ (ES5, работают везде) ===
+function $(id){return document.getElementById(id)}
+function log(msg){try{console.log(msg)}catch(e){}}
+
+// === ДАННЫЕ ===
+var THEMES={violet:{bg:'#0a0814',accent:'#8b5cf6'},midnight:{bg:'#0a0e1a',accent:'#4a7fd6'},nord:{bg:'#2e3440',accent:'#88c0d0'},mono:{bg:'#111111',accent:'#aaaaaa'},sepia:{bg:'#2a211a',accent:'#c9a26b'}};
 var SEASONS={winter:{bg:'#0a1220',accent:'#5eb3e4'},spring:{bg:'#141a14',accent:'#f472b6'},summer:{bg:'#1a1408',accent:'#f59e0b'},autumn:{bg:'#1a1008',accent:'#ea580c'},coke:{bg:'#1a0808',accent:'#e85d75'},beer:{bg:'#1a1408',accent:'#fbbf24'},vodka:{bg:'#0f1424',accent:'#a5b4fc'},wine:{bg:'#1a0814',accent:'#be185d'},sprite:{bg:'#081a14',accent:'#34d399'},fanta:{bg:'#1a1008',accent:'#fb923c'},rain:{bg:'#0a0e1a',accent:'#60a5fa'}};
 var AVATARS=['😊','😎','🦊','🐱','🐶','🦁','🐼','🐸','🦄','🐧','🌟','🔥','💎','🎮','🚀'];
 var PREFIXES=['','VIP','PRO','★','✦','⚡','👑','🚀','🔥','💎','MOD','DEV'];
-var FONTS=[{id:'system',label:'СИСТЕМНЫЙ',css:'system-ui'},{id:'serif',label:'SERIF',css:'serif'},{id:'mono',label:'MONO',css:'monospace'},{id:'rounded',label:'ROUNDED',css:'Arial Rounded MT Bold,sans-serif'}];
-var defaultShortcuts=[{name:'Wikipedia',url:'https://ru.wikipedia.org',icon:'W'},{name:'GitHub',url:'https://github.com',icon:'G'},{name:'Habr',url:'https://habr.com',icon:'H'},{name:'Яндекс',url:'https://yandex.ru',icon:'Я'},{name:'MDN',url:'https://developer.mozilla.org',icon:'M'},{name:'Example',url:'https://example.com',icon:'E'}];
-var shortcuts=[];try{var s=localStorage.getItem('floyii_sc');if(s)shortcuts=JSON.parse(s)}catch(e){}
-if(!Array.isArray(shortcuts)||!shortcuts.length)shortcuts=defaultShortcuts.slice();
-function saveShortcuts(){try{localStorage.setItem('floyii_sc',JSON.stringify(shortcuts))}catch(e){}}
-var defaults={theme:'violet',season:null,accent:'#8b5cf6',bg:'#0a0814',fontSize:14,animations:true,ai:true,voice:true,autoAi:true,powerSave:false};
-var settings={};try{var s=localStorage.getItem('floyii_v17');if(s)settings=JSON.parse(s)}catch(e){}
-for(var k in defaults){if(settings[k]===undefined)settings[k]=defaults[k]}
-function saveSettings(){try{localStorage.setItem('floyii_v17',JSON.stringify(settings))}catch(e){}}
+var FONTS=[{id:'system',label:'СИСТЕМНЫЙ',css:'system-ui'},{id:'serif',label:'SERIF',css:'serif'},{id:'mono',label:'MONO',css:'monospace'},{id:'rounded',label:'ROUNDED',css:'Arial'}];
+var QUOTES=['Логика приведёт вас от А к Б, воображение — куда угодно. — Эйнштейн','Сложнее всего начать действовать. — Амелия Эрхарт','Будущее принадлежит тем, кто верит в красоту своей мечты. — Рузвельт','Единственный способ делать великие дела — любить то, что делаешь. — Джобс','Через 20 лет вы будете сожалеть о том, чего не сделали. — Марк Твен'];
+
+// === СОСТОЯНИЕ ===
+var settings={theme:'violet',season:null,accent:'#8b5cf6',bg:'#0a0814',fontSize:14,animations:true,powerSave:false,ai:true,voice:true,autoAi:true,noHistory:false};
 var profile={name:'Гость',avatar:'👤',avatarType:'emoji',font:'system',prefix:''};
-try{var s=localStorage.getItem('floyii_pf');if(s)profile=JSON.parse(s)}catch(e){}
-function saveProfile(){try{localStorage.setItem('floyii_pf',JSON.stringify(profile))}catch(e){}}
-var bookmarks=[];try{var s=localStorage.getItem('floyii_bm');if(s)bookmarks=JSON.parse(s)}catch(e){}
-function saveBookmarks(){try{localStorage.setItem('floyii_bm',JSON.stringify(bookmarks))}catch(e){}}
-var history=[];try{var s=localStorage.getItem('floyii_hs');if(s)history=JSON.parse(s)}catch(e){}
-function saveHistory(){try{localStorage.setItem('floyii_hs',JSON.stringify(history.slice(-200)))}catch(e){}}
-
-var startPage=$('startPage'),urlBar=$('urlBar'),startSearch=$('startSearch'),shortcutsGrid=$('shortcutsGrid'),toast=$('toast');
+var bookmarks=[];
+var history=[];
+var shortcuts=[{name:'Wikipedia',url:'https://ru.wikipedia.org',icon:'W'},{name:'GitHub',url:'https://github.com',icon:'G'},{name:'Habr',url:'https://habr.com',icon:'H'},{name:'Яндекс',url:'https://yandex.ru',icon:'Я'}];
 var currentUrl='';
-var quotes=['«Сложнее всего начать действовать, всё остальное зависит только от упорства.» — Амелия Эрхарт','«Логика приведёт вас от А к Б, воображение — куда угодно.» — Эйнштейн','«Через 20 лет вы будете больше сожалеть о том, чего не сделали.» — Марк Твен','«Будущее принадлежит тем, кто верит в красоту своей мечты.» — Рузвельт'];
-$('dailyQuote').textContent=quotes[new Date().getDate()%quotes.length];
 
-function showToast(text){if(!toast)return;toast.textContent=text;toast.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(function(){toast.classList.remove('show')},2500)}
-window.openModal=function(id){var m=document.getElementById(id);if(m)m.classList.add('active')};
-window.closeModal=function(id){var m=document.getElementById(id);if(m)m.classList.remove('active')};
-document.querySelectorAll('.modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('active')})});
+// === ЗАГРУЗКА ИЗ localStorage ===
+function loadAll(){
+  try{
+    var s=localStorage.getItem('floyii_sc');if(s)shortcuts=JSON.parse(s);
+    var s=localStorage.getItem('floyii_v17');if(s)settings=JSON.parse(s);
+    var s=localStorage.getItem('floyii_pf');if(s)profile=JSON.parse(s);
+    var s=localStorage.getItem('floyii_bm');if(s)bookmarks=JSON.parse(s);
+    var s=localStorage.getItem('floyii_hs');if(s)history=JSON.parse(s);
+  }catch(e){log('load error: '+e.message)}
+}
+function saveAll(){
+  try{
+    localStorage.setItem('floyii_sc',JSON.stringify(shortcuts));
+    localStorage.setItem('floyii_v17',JSON.stringify(settings));
+    localStorage.setItem('floyii_pf',JSON.stringify(profile));
+    localStorage.setItem('floyii_bm',JSON.stringify(bookmarks));
+    localStorage.setItem('floyii_hs',JSON.stringify(history.slice(-200)));
+  }catch(e){log('save error: '+e.message)}
+}
 
-function normalize(input){var text=(input||'').trim();if(!text)return '';if(/^https?:\/\//i.test(text))return text;if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text))return 'https://'+text;return 'https://duckduckgo.com/?q='+encodeURIComponent(text)}
+// === ТОСТ ===
+var toastTimer=null;
+function showToast(text){
+  var t=$('toast');if(!t)return;
+  t.textContent=text;t.className='show';
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.className=''},2500);
+}
+
+// === МОДАЛКИ ===
+function openModal(id){var m=$(id);if(m)m.className='modal-overlay active'}
+function closeModal(id){var m=$(id);if(m)m.className='modal-overlay'}
+window.closeModal=closeModal;
+
+// === ТЕМА ===
+function applyTheme(){
+  var r=document.documentElement.style;
+  var p=THEMES[settings.theme]||THEMES.violet;
+  if(settings.season&&SEASONS[settings.season]){
+    p=SEASONS[settings.season];
+    settings.accent=p.accent;settings.bg=p.bg;
+  }
+  r.setProperty('--bg',settings.bg);
+  r.setProperty('--accent',settings.accent);
+  document.body.style.background=settings.bg;
+  document.body.style.fontSize=settings.fontSize+'px';
+}
+window.setTheme=function(t){settings.theme=t;settings.season=null;applyTheme();syncUI();showToast('Тема: '+t)};
+window.setSeason=function(s){
+  if(s==='none'||settings.season===s){settings.season=null;settings.theme='violet';showToast('Выключено')}
+  else{settings.season=s;settings.theme=null;showToast('Эффект: '+s)}
+  applyTheme();syncUI();
+};
+
+// === НАВИГАЦИЯ ===
+function normalize(input){
+  var text=(input||'').replace(/^\s+|\s+$/g,'');
+  if(!text)return '';
+  if(/^https?:\/\//i.test(text))return text;
+  if(/^[\w\-]+(\.[\w\-]+)+(\/.*)?$/.test(text))return 'https://'+text;
+  return 'https://duckduckgo.com/?q='+encodeURIComponent(text);
+}
 function navigate(url){
   url=normalize(url);if(!url)return;
   currentUrl=url;
-  if(!settings.noHistory){history.push({url:url,ts:Date.now()});saveHistory()}
-  if(urlBar)urlBar.value=url.replace(/^https?:\/\//,'').replace(/^www\./,'');
-  var bb=$('btnBookmark');if(bb){var ex=bookmarks.some(function(b){return b.url===url});bb.textContent=ex?'★':'☆';bb.classList.toggle('active',ex)}
+  if(!settings.noHistory){history.push({url:url,ts:Date.now()});saveAll()}
+  var ub=$('urlBar');if(ub)ub.value=url.replace(/^https?:\/\//,'').replace(/^www\./,'');
+  var bb=$('btnBookmark');
+  if(bb){
+    var ex=false;
+    for(var i=0;i<bookmarks.length;i++){if(bookmarks[i].url===url){ex=true;break}}
+    bb.textContent=ex?'★':'☆';
+  }
   showToast('Открываю...');
-  setTimeout(function(){window.location.href=url},150)
+  setTimeout(function(){window.location.href=url},150);
 }
 window.goHome=function(){
   currentUrl='';
-  if(startPage)startPage.classList.remove('hidden');
-  if(urlBar)urlBar.value='';
-  var bb=$('btnBookmark');if(bb){bb.textContent='☆';bb.classList.remove('active')}
-  if(window.history.length>1)window.history.back()
+  var sp=$('startPage');if(sp)sp.style.display='block';
+  var ub=$('urlBar');if(ub)ub.value='';
+  var bb=$('btnBookmark');if(bb)bb.textContent='☆';
+  if(window.history.length>1)window.history.back();
 };
-if(urlBar)urlBar.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();navigate(urlBar.value);urlBar.blur()}});
-if(startSearch)startSearch.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var u=normalize(startSearch.value);startSearch.value='';if(u)navigate(u)}});
 
-function renderShortcuts(){
-  if(!shortcutsGrid)return;shortcutsGrid.innerHTML='';
-  shortcuts.forEach(function(s,i){
-    var el=document.createElement('div');el.className='shortcut';
-    var icon=s.icon||(s.name||'?').charAt(0).toUpperCase();
-    el.innerHTML='<div class="icon">'+icon+'</div><div class="label">'+s.name+'</div>';
-    el.addEventListener('click',function(){navigate(s.url)});
-    shortcutsGrid.appendChild(el)
-  });
-  var add=document.createElement('div');add.className='shortcut add-new';
-  add.innerHTML='<div class="icon">+</div><div class="label">Добавить</div>';
-  add.addEventListener('click',function(){openModal('addShortcutModal')});
-  shortcutsGrid.appendChild(add)
-}
-
-function applyTheme(){
-  var r=document.documentElement.style;
-  var palette=THEMES[settings.theme]||THEMES.violet;
-  if(settings.season&&SEASONS[settings.season]){palette=Object.assign({},palette,SEASONS[settings.season]);settings.accent=SEASONS[settings.season].accent;settings.bg=SEASONS[settings.season].bg}
-  r.setProperty('--bg',settings.bg||palette.bg);
-  r.setProperty('--accent',settings.accent||palette.accent);
-  document.body.style.fontSize=settings.fontSize+'px';
-  document.body.classList.toggle('no-anim',!settings.animations);
-}
-window.setTheme=function(t){settings.theme=t;settings.season=null;var p=THEMES[t];settings.accent=p.accent;settings.bg=p.bg;applyTheme();syncUI();showToast('Тема: '+t)};
-window.setSeason=function(s){
-  if(s==='none'||settings.season===s){settings.season=null;settings.theme='violet';var t=THEMES.violet;settings.accent=t.accent;settings.bg=t.bg;showToast('Эффект выключен')}
-  else{settings.season=s;settings.theme=null;var t=SEASONS[s];settings.accent=t.accent;settings.bg=t.bg;showToast('Эффект: '+s)}
-  applyTheme();syncUI()
-};
-window.toggleSetting=function(k){settings[k]=!settings[k];var el=$('t'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('on',settings[k]);applyTheme()};
-function syncUI(){
-  var el;
-  el=$('tAnim');if(el)el.classList.toggle('on',settings.animations);
-  el=$('tPower');if(el)el.classList.toggle('on',settings.powerSave);
-  el=$('tAi');if(el)el.classList.toggle('on',settings.ai);
-  el=$('tVoice');if(el)el.classList.toggle('on',settings.voice);
-  el=$('tAuto');if(el)el.classList.toggle('on',settings.autoAi);
-  document.querySelectorAll('.swatch').forEach(function(s){s.classList.toggle('active',s.dataset.theme===settings.theme&&!settings.season)});
-  document.querySelectorAll('.season-btn').forEach(function(s){s.classList.toggle('active',s.dataset.season===settings.season)})
-}
-window.saveAndClose=function(){saveSettings();applyTheme();closeModal('settingsModal');showToast('Сохранено')};
-
+// === ЗАКЛАДКИ ===
 function toggleBookmark(){
   if(!currentUrl){showToast('Нет страницы');return}
-  var i=bookmarks.findIndex(function(b){return b.url===currentUrl});
+  var idx=-1;
+  for(var i=0;i<bookmarks.length;i++){if(bookmarks[i].url===currentUrl){idx=i;break}}
   var bb=$('btnBookmark');
-  if(i>=0){bookmarks.splice(i,1);showToast('Удалено');if(bb){bb.textContent='☆';bb.classList.remove('active')}}
-  else{bookmarks.push({url:currentUrl,title:currentUrl.replace(/^https?:\/\//,''),ts:Date.now()});showToast('Добавлено');if(bb){bb.textContent='★';bb.classList.add('active')}}
-  saveBookmarks()
+  if(idx>=0){bookmarks.splice(idx,1);showToast('Удалено');if(bb)bb.textContent='☆'}
+  else{bookmarks.push({url:currentUrl,title:currentUrl.replace(/^https?:\/\//,''),ts:Date.now()});showToast('Добавлено');if(bb)bb.textContent='★'}
+  saveAll();
 }
 
+// === ИСТОРИЯ ===
+function renderHistory(){
+  var c=$('historyBody');if(!c)return;
+  if(!history.length){c.innerHTML='<div style="text-align:center;padding:30px;color:#5a5778">История пуста</div>';return}
+  var html='';
+  var arr=history.slice().reverse();
+  var max=Math.min(arr.length,100);
+  for(var i=0;i<max;i++){
+    var h=arr[i];
+    var title=h.url.replace(/^https?:\/\//,'').replace(/^www\./,'');
+    var first=title.charAt(0).toUpperCase();
+    html+='<div class="list-item" data-url="'+h.url+'"><span class="li-icon">'+first+'</span><span class="li-title">'+title+'</span><span class="li-url">'+new Date(h.ts).toLocaleString('ru-RU')+'</span></div>';
+  }
+  c.innerHTML=html;
+  var items=c.querySelectorAll('.list-item');
+  for(var j=0;j<items.length;j++){
+    items[j].onclick=(function(url){return function(){closeModal('historyModal');navigate(url)}})(arr[j].url);
+  }
+}
+
+// === ЗАКЛАДКИ СПИСОК ===
+function renderBookmarks(){
+  var c=$('bookmarksBody');if(!c)return;
+  if(!bookmarks.length){c.innerHTML='<div style="text-align:center;padding:30px;color:#5a5778">Закладок нет</div>';return}
+  var html='';
+  for(var i=0;i<bookmarks.length;i++){
+    var b=bookmarks[i];
+    var first=(b.title||'?').charAt(0).toUpperCase();
+    html+='<div class="list-item" data-i="'+i+'"><span class="li-icon">'+first+'</span><span class="li-title">'+(b.title||'Без названия')+'</span><span class="li-url">'+b.url+'</span><button class="li-del">×</button></div>';
+  }
+  c.innerHTML=html;
+  var items=c.querySelectorAll('.list-item');
+  for(var j=0;j<items.length;j++){
+    (function(el,idx){
+      el.onclick=function(e){
+        if(e.target.className==='li-del'){bookmarks.splice(idx,1);saveAll();renderBookmarks()}
+        else{closeModal('bookmarksModal');navigate(bookmarks[idx].url)}
+      };
+    })(items[j],i=j);
+  }
+}
+
+// === ЯРЛЫКИ ===
+function renderShortcuts(){
+  var grid=$('shortcutsGrid');if(!grid)return;
+  var html='';
+  for(var i=0;i<shortcuts.length;i++){
+    var s=shortcuts[i];
+    var icon=s.icon||(s.name||'?').charAt(0).toUpperCase();
+    html+='<div class="shortcut" data-url="'+s.url+'"><div class="icon">'+icon+'</div><span class="label">'+s.name+'</span></div>';
+  }
+  html+='<div class="shortcut add-new" id="addShortcutBtn"><div class="icon">+</div><span class="label">Добавить</span></div>';
+  grid.innerHTML=html;
+  var items=grid.querySelectorAll('.shortcut');
+  for(var j=0;j<items.length;j++){
+    var url=items[j].getAttribute('data-url');
+    if(url){items[j].onclick=(function(u){return function(){navigate(u)}})(url)}
+    else{items[j].onclick=function(){openModal('addShortcutModal')}}
+  }
+}
+window.saveShortcut=function(){
+  var nEl=$('scName'),uEl=$('scUrl'),iEl=$('scIcon');
+  var name=nEl?nEl.value.replace(/^\s+|\s+$/g,''):'';
+  var icon=iEl?iEl.value.replace(/^\s+|\s+$/g,''):'';
+  var url=uEl?uEl.value.replace(/^\s+|\s+$/g,''):'';
+  if(!name||!url){showToast('Заполни поля');return}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  shortcuts.push({name:name,url:url,icon:icon||name.charAt(0).toUpperCase()});
+  saveAll();renderShortcuts();closeModal('addShortcutModal');showToast('Добавлен');
+};
+
+// === ПРОФИЛЬ ===
+function renderProfile(){
+  var c=$('profileContent');if(!c)return;
+  var av=profile.avatarType==='image'?'<img src="'+profile.avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(profile.avatar||'👤');
+  var prefix=profile.prefix?profile.prefix+' ':'';
+  var html='<div class="profile-card"><div class="profile-avatar" id="avatarClick">'+av+'</div><div class="profile-name">'+prefix+profile.name+'</div><div class="profile-status">Локальный профиль</div></div>';
+  html+='<div class="profile-actions">';
+  html+='<div class="action-btn" id="editProfile"><span class="icon">✏️</span><span class="label">Изменить</span></div>';
+  html+='<div class="action-btn" id="openSettings"><span class="icon">⚙️</span><span class="label">Настройки</span></div>';
+  html+='<div class="action-btn" id="openBookmarks"><span class="icon">★</span><span class="label">Закладки</span></div>';
+  html+='<div class="action-btn" id="openHistory"><span class="icon">⏱</span><span class="label">История</span></div>';
+  html+='</div>';
+  html+='<div class="stats">';
+  html+='<div class="stat"><span class="stat-num">1</span><span class="stat-label">Вкладки</span></div>';
+  html+='<div class="stat"><span class="stat-num">'+bookmarks.length+'</span><span class="stat-label">Закладки</span></div>';
+  html+='<div class="stat"><span class="stat-num">'+history.length+'</span><span class="stat-label">История</span></div>';
+  html+='</div>';
+  html+='<div class="menu-list">';
+  html+='<div class="menu-item" id="openEditor">🖼️ Редактор фото</div>';
+  html+='<div class="menu-item danger" id="resetProfile">⏻ Сбросить профиль</div>';
+  html+='</div>';
+  c.innerHTML=html;
+  $('avatarClick').onclick=renderAvatarGrid;
+  $('editProfile').onclick=renderProfileEditor;
+  $('openSettings').onclick=function(){closeModal('profileModal');syncUI();openModal('settingsModal')};
+  $('openBookmarks').onclick=function(){closeModal('profileModal');renderBookmarks();openModal('bookmarksModal')};
+  $('openHistory').onclick=function(){closeModal('profileModal');renderHistory();openModal('historyModal')};
+  $('openEditor').onclick=function(){closeModal('profileModal');$('editorModal').className='active'};
+  $('resetProfile').onclick=function(){if(confirm('Сбросить профиль?')){profile={name:'Гость',avatar:'👤',avatarType:'emoji',font:'system',prefix:''};saveAll();renderProfile();showToast('Сброшено')}};
+}
+function renderAvatarGrid(){
+  var c=$('profileContent');if(!c)return;
+  var html='<div class="editor-label">Выбери аватар</div><div class="prefix-grid">';
+  for(var i=0;i<AVATARS.length;i++){
+    var a=AVATARS[i];
+    html+='<div class="prefix-btn '+(profile.avatar===a?'active':'')+'" data-avatar="'+a+'">'+a+'</div>';
+  }
+  html+='</div><div class="editor-section"><span class="editor-label">Своё фото</span><input type="file" id="avatarFile" accept="image/*" style="width:100%;color:#e4e2f0"></div><button class="apply-btn" onclick="renderProfile()">← Назад</button>';
+  c.innerHTML=html;
+  var btns=c.querySelectorAll('.prefix-btn');
+  for(var j=0;j<btns.length;j++){
+    btns[j].onclick=(function(av){return function(){profile.avatar=av;profile.avatarType='emoji';saveAll();renderAvatarGrid();showToast('Выбрано')}})(btns[j].getAttribute('data-avatar'));
+  }
+  var af=$('avatarFile');
+  if(af)af.onchange=function(e){
+    var file=e.target.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){profile.avatar=ev.target.result;profile.avatarType='image';saveAll();renderProfile();showToast('Фото установлено')};
+    reader.readAsDataURL(file);
+  };
+}
+function renderProfileEditor(){
+  var c=$('profileContent');if(!c)return;
+  var ph='';for(var i=0;i<PREFIXES.length;i++){var p=PREFIXES[i];ph+='<div class="prefix-btn '+(profile.prefix===p?'active':'')+'" data-prefix="'+p+'">'+(p||'Без')+'</div>'}
+  var fh='';for(var j=0;j<FONTS.length;j++){var f=FONTS[j];fh+='<div class="font-btn '+(profile.font===f.id?'active':'')+'" data-font="'+f.id+'" style="font-family:'+f.css+'"><span class="font-preview">Floyii</span><span class="font-label">'+f.label+'</span></div>'}
+  var html='<div class="editor-section"><span class="editor-label">Ник</span><input type="text" class="editor-input" id="editNick" value="'+profile.name+'" maxlength="24"></div>';
+  html+='<div class="editor-section"><span class="editor-label">Префикс</span><div class="prefix-grid">'+ph+'</div><input type="text" class="editor-input" id="editPrefix" value="'+profile.prefix+'" placeholder="Свой префикс..." maxlength="10"></div>';
+  html+='<div class="editor-section"><span class="editor-label">Шрифт</span><div class="font-grid">'+fh+'</div></div>';
+  html+='<button class="apply-btn" id="saveProfileBtn">Сохранить</button>';
+  html+='<button class="editor-btn btn-cancel" style="margin-top:8px;width:100%" onclick="renderProfile()">← Назад</button>';
+  c.innerHTML=html;
+  var pbtns=c.querySelectorAll('.prefix-btn');
+  for(var k=0;k<pbtns.length;k++){pbtns[k].onclick=(function(pr){return function(){profile.prefix=pr;var el=$('editPrefix');if(el)el.value=pr;renderProfileEditor()}})(pbtns[k].getAttribute('data-prefix'))}
+  var fbtns=c.querySelectorAll('.font-btn');
+  for(var m=0;m<fbtns.length;m++){fbtns[m].onclick=(function(fid){return function(){profile.font=fid;saveAll();renderProfileEditor();showToast('Шрифт изменён')}})(fbtns[m].getAttribute('data-font'))}
+  $('saveProfileBtn').onclick=function(){
+    var n=$('editNick');if(n)profile.name=n.value.replace(/^\s+|\s+$/g,'')||'Пользователь';
+    var p=$('editPrefix');if(p)profile.prefix=p.value.replace(/^\s+|\s+$/g,'');
+    saveAll();renderProfile();showToast('Сохранено');
+  };
+}
+
+// === ЧАТ ===
+function addMsg(who,text){
+  var ch=$('chatHistory');if(!ch)return;
+  var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+  ch.appendChild(d);ch.scrollTop=ch.scrollHeight;
+}
+function aiAnswer(p){
+  var t=p.toLowerCase();
+  if(t.indexOf('привет')>=0||t.indexOf('здравств')>=0||t.indexOf('хай')>=0)return 'Привет! Чем могу помочь?';
+  if(t.indexOf('время')>=0||t.indexOf('час')>=0)return 'Сейчас '+new Date().toLocaleTimeString('ru-RU');
+  if(t.indexOf('дата')>=0||t.indexOf('сегодня')>=0)return 'Сегодня '+new Date().toLocaleDateString('ru-RU',{weekday:'long',month:'long',day:'numeric'});
+  if(t.indexOf('открой')>=0||t.indexOf('перейди')>=0||t.indexOf('зайди')>=0){
+    var m=t.match(/(?:открой|перейди|зайди)\s+(.+)/);
+    if(m)return 'Открываю '+m[1]+'...';
+  }
+  if(t.indexOf('найди')>=0||t.indexOf('поищи')>=0){
+    var m2=t.match(/(?:найди|поищи)\s+(.+)/);
+    if(m2)return 'Ищу «'+m2[1]+'»...';
+  }
+  if(t.indexOf('спасибо')>=0)return 'Пожалуйста! 😊';
+  if(t.indexOf('пока')>=0)return 'До связи!';
+  return 'Могу открыть сайт, найти информацию, подсказать время или дату. Скажи «открой ...» или «найди ...»';
+}
+function sendChat(){
+  var ci=$('chatInput');var t=ci?ci.value.replace(/^\s+|\s+$/g,''):'';if(!t)return;
+  addMsg('user',t);if(ci)ci.value='';
+  if(!settings.autoAi)return;
+  setTimeout(function(){
+    addMsg('ai',aiAnswer(t));
+    var m=t.toLowerCase().match(/(?:открой|перейди|зайди)\s+(.+)/);
+    if(m){setTimeout(function(){closeModal('chatModal');navigate(m[1])},1500)}
+  },800);
+}
+
+// === ГОЛОС ===
 function startVoice(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){showToast('Голос не поддерживается');return}
   if(!settings.voice){showToast('Голос отключён');return}
   var r=new SR();r.lang='ru-RU';r.interimResults=false;
   var btn=$('btnVoice');if(btn)btn.textContent='🔴';
-  r.onresult=function(e){var t=e.results[0][0].transcript;if(urlBar)urlBar.value=t;navigate(t)};
+  r.onresult=function(e){var t=e.results[0][0].transcript;var ub=$('urlBar');if(ub)ub.value=t;navigate(t)};
   r.onerror=function(){showToast('Ошибка');if(btn)btn.textContent='🎤'};
   r.onend=function(){if(btn)btn.textContent='🎤'};
   try{r.start();showToast('Говори...')}catch(e){showToast('Не удалось');if(btn)btn.textContent='🎤'}
 }
 
-function renderProfile(){
-  var c=$('profileContent');if(!c)return;
-  var av=profile.avatarType==='image'?'<img src="'+profile.avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(profile.avatar||'👤');
-  var prefix=profile.prefix?profile.prefix+' ':'';
-  c.innerHTML='<div class="profile-card"><div class="profile-avatar" id="avatarClick">'+av+'</div><div class="profile-name">'+prefix+profile.name+'</div><div class="profile-status">Локальный профиль</div></div><div class="profile-actions"><div class="action-btn" onclick="renderProfileEditor()"><div class="icon">✏️</div><div class="label">Изменить</div></div><div class="action-btn" onclick="showToast(\'Новая вкладка\')"><div class="icon">+</div><div class="label">Вкладка</div></div><div class="action-btn" onclick="closeModal(\'profileModal\');openModal(\'settingsModal\')"><div class="icon">⚙️</div><div class="label">Настройки</div></div><div class="action-btn" onclick="openEditor();closeModal(\'profileModal\')"><div class="icon">🖼️</div><div class="label">Редактор</div></div></div><div class="stats"><div class="stat"><div class="stat-num">1</div><div class="stat-label">ВКЛАДКИ</div></div><div class="stat"><div class="stat-num">'+bookmarks.length+'</div><div class="stat-label">ЗАКЛАДКИ</div></div><div class="stat"><div class="stat-num">'+history.length+'</div><div class="stat-label">ИСТОРИЯ</div></div></div><div class="menu-list"><div class="menu-item" onclick="closeModal(\'profileModal\');openModal(\'bookmarksModal\');renderBookmarks()"><div>★</div>Закладки</div><div class="menu-item" onclick="closeModal(\'profileModal\');openModal(\'historyModal\');renderHistory()"><div>⏱</div>История</div><div class="menu-item danger" onclick="resetProfile()"><div>⏻</div>Сбросить</div></div>';
-  var ac=$('avatarClick');if(ac)ac.addEventListener('click',renderAvatarGrid)
-}
-function renderAvatarGrid(){
-  var c=$('profileContent');if(!c)return;
-  var html='<div class="editor-label">Выбери аватар</div><div class="prefix-grid">';
-  AVATARS.forEach(function(a){html+='<div class="prefix-btn '+(profile.avatar===a?'active':'')+'" onclick="setAvatar(\''+a+'\')">'+a+'</div>'});
-  html+='</div><div class="editor-section"><div class="editor-label">Своё фото</div><input type="file" id="avatarFile" accept="image/*" style="width:100%;color:#e4e2f0"></div><button class="apply-btn" onclick="renderProfile()">← Назад</button>';
-  c.innerHTML=html;
-  var af=$('avatarFile');
-  if(af)af.addEventListener('change',function(e){
-    var file=e.target.files[0];if(!file)return;
-    var reader=new FileReader();
-    reader.onload=function(ev){profile.avatar=ev.target.result;profile.avatarType='image';saveProfile();renderProfile();showToast('Фото установлено')};
-    reader.readAsDataURL(file)
-  })
-}
-window.setAvatar=function(a){profile.avatar=a;profile.avatarType='emoji';saveProfile();renderAvatarGrid();showToast('Выбрано')};
-window.resetProfile=function(){if(confirm('Сбросить профиль?')){profile={name:'Гость',avatar:'👤',avatarType:'emoji',font:'system',prefix:''};saveProfile();renderProfile();showToast('Сброшено')}};
-function renderProfileEditor(){
-  var c=$('profileContent');if(!c)return;
-  var ph='';PREFIXES.forEach(function(p){ph+='<div class="prefix-btn '+(profile.prefix===p?'active':'')+'" onclick="setPrefix(\''+p+'\')">'+(p||'Без префикса')+'</div>'});
-  var fh='';FONTS.forEach(function(f){fh+='<div class="font-btn '+(profile.font===f.id?'active':'')+'" onclick="setFont(\''+f.id+'\')" style="font-family:'+f.css+'"><div class="font-preview">Floyii</div><div class="font-label">'+f.label+'</div></div>'});
-  c.innerHTML='<div class="editor-section"><div class="editor-label">НИК</div><input type="text" class="editor-input" id="editNick" value="'+profile.name+'" maxlength="24"></div><div class="editor-section"><div class="editor-label">ПРЕФИКС</div><div class="prefix-grid">'+ph+'</div><input type="text" class="editor-input" id="editPrefix" value="'+profile.prefix+'" placeholder="Свой префикс..." maxlength="10"></div><div class="editor-section"><div class="editor-label">ШРИФТ</div><div class="font-grid">'+fh+'</div></div><button class="apply-btn" onclick="saveProfileEdit()">Сохранить</button><button class="editor-btn btn-cancel" style="margin-top:8px" onclick="renderProfile()">← Назад</button>';
-}
-window.setPrefix=function(p){profile.prefix=p;var el=$('editPrefix');if(el)el.value=p;renderProfileEditor()};
-window.setFont=function(f){profile.font=f;saveProfile();renderProfileEditor();showToast('Шрифт изменён')};
-window.saveProfileEdit=function(){var n=$('editNick');if(n)profile.name=n.value.trim()||'Пользователь';var p=$('editPrefix');if(p)profile.prefix=p.value.trim();saveProfile();renderProfile();showToast('Сохранено')};
-
-function renderBookmarks(){
-  var c=$('bookmarksBody');if(!c)return;
-  if(!bookmarks.length){c.innerHTML='<div style="text-align:center;padding:30px;color:#5a5778">Закладок пока нет</div>';return}
-  c.innerHTML='';
-  bookmarks.forEach(function(b,i){
-    var el=document.createElement('div');el.className='list-item';
-    el.innerHTML='<div class="li-icon">'+(b.title||'?').charAt(0).toUpperCase()+'</div><div class="li-body"><div class="li-title">'+(b.title||'Без названия')+'</div><div class="li-url">'+b.url+'</div></div><button class="li-del">×</button>';
-    el.addEventListener('click',function(e){if(e.target.classList.contains('li-del')){e.stopPropagation();bookmarks.splice(i,1);saveBookmarks();renderBookmarks()}else{closeModal('bookmarksModal');navigate(b.url)}});
-    c.appendChild(el)
-  })
-}
-function renderHistory(){
-  var c=$('historyBody');if(!c)return;
-  if(!history.length){c.innerHTML='<div style="text-align:center;padding:30px;color:#5a5778">История пуста</div>';return}
-  c.innerHTML='';
-  history.slice().reverse().slice(0,100).forEach(function(h){
-    var el=document.createElement('div');el.className='list-item';
-    var title=h.url.replace(/^https?:\/\//,'').replace(/^www\./,'');
-    el.innerHTML='<div class="li-icon">'+title.charAt(0).toUpperCase()+'</div><div class="li-body"><div class="li-title">'+title+'</div><div class="li-url">'+new Date(h.ts).toLocaleString('ru-RU')+'</div></div>';
-    el.addEventListener('click',function(){closeModal('historyModal');navigate(h.url)});
-    c.appendChild(el)
-  })
-}
-
-var chatHistory=$('chatHistory'),chatInput=$('chatInput');
-function addMsg(who,text){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;chatHistory.appendChild(d);chatHistory.scrollTop=chatHistory.scrollHeight}
-function aiAnswer(p){
-  var t=p.toLowerCase();
-  if(/привет|здравств|хай/.test(t))return 'Привет! Чем могу помочь?';
-  if(/время|час/.test(t))return 'Сейчас '+new Date().toLocaleTimeString('ru-RU');
-  if(/дата|сегодня/.test(t))return 'Сегодня '+new Date().toLocaleDateString('ru-RU',{weekday:'long',month:'long',day:'numeric'});
-  if(/открой|перейди|зайди/.test(t)){var m=t.match(/(?:открой|перейди|зайди)\s+(.+)/);if(m)return 'Открываю '+m[1]+'...'}
-  if(/найди|поищи/.test(t)){var m=t.match(/(?:найди|поищи)\s+(.+)/);if(m)return 'Ищу «'+m[1]+'»...'}
-  if(/спасибо/.test(t))return 'Пожалуйста! 😊';
-  if(/пока/.test(t))return 'До связи!';
-  return 'Могу открыть сайт, найти информацию, подсказать время или дату. Скажи «открой ...» или «найди ...»'
-}
-window.sendChat=function(){
-  var t=chatInput?chatInput.value.trim():'';if(!t)return;
-  addMsg('user',t);if(chatInput)chatInput.value='';
-  if(!settings.autoAi)return;
-  setTimeout(function(){
-    addMsg('ai',aiAnswer(t));
-    var m=t.toLowerCase().match(/(?:открой|перейди|зайди)\s+(.+)/);
-    if(m){setTimeout(function(){closeModal('chatModal');navigate(m[1])},1500)}
-  },800)
-};
-if(chatInput)chatInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendChat()}});
-
-window.saveShortcut=function(){
-  var nEl=$('scName'),uEl=$('scUrl'),iEl=$('scIcon');
-  var name=nEl?nEl.value.trim():'';var icon=iEl?iEl.value.trim():'';var url=uEl?uEl.value.trim():'';
-  if(!name||!url){showToast('Заполни поля');return}
-  if(!/^https?:\/\//i.test(url))url='https://'+url;
-  shortcuts.push({name:name,url:url,icon:icon||name.charAt(0).toUpperCase()});
-  saveShortcuts();renderShortcuts();closeModal('addShortcutModal');showToast('Добавлен')
-};
-
-// PHOTO EDITOR
+// === РЕДАКТОР ФОТО ===
 var editorImg=null,editorRotation=0,editorFlipH=false,editorFlipV=false,currentFilter='none';
-window.openEditor=function(){$('editorModal').style.display='flex'};
-window.closeEditor=function(){$('editorModal').style.display='none'};
-var fi=$('fileInput');if(fi)fi.addEventListener('change',function(e){
-  var file=e.target.files[0];if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(ev){var img=new Image();img.onload=function(){editorImg=img;editorRotation=0;editorFlipH=false;editorFlipV=false;currentFilter='none';resetEditorSliders();drawEditor()};img.src=ev.target.result};
-  reader.readAsDataURL(file)
-});
-function resetEditorSliders(){
-  ['eBright','eContrast','eSaturate'].forEach(function(id){var el=$(id);if(el){el.value=100}});
-  ['eBlur','eHue','eSepia'].forEach(function(id){var el=$(id);if(el){el.value=0}})
-}
+window.closeEditor=function(){$('editorModal').className=''};
 function drawEditor(){
   if(!editorImg)return;
-  var c=$('editorCanvas'),ctx=c.getContext('2d');
+  var c=$('editorCanvas');var ctx=c.getContext('2d');
   var b=$('eBright').value,co=$('eContrast').value,s=$('eSaturate').value,bl=$('eBlur').value,hu=$('eHue').value,se=$('eSepia').value;
-  var filter='brightness('+b+'%) contrast('+co+'%) saturate('+s+'%) blur('+bl+'px) hue-rotate('+hu+'deg) sepia('+se+'%) '+(currentFilter!=='none'?currentFilter:'');
-  var ratio=Math.min(window.innerWidth/editorImg.width,(window.innerHeight*0.5)/editorImg.height,1);
-  c.width=editorImg.width*ratio;c.height=editorImg.height*ratio;
+  var filter='brightness('+b+'%) contrast('+co+'%) saturate('+s+'%) blur('+bl+'px) hue-rotate('+hu+'deg) sepia('+se+'%)';
+  if(currentFilter!=='none')filter+=' '+currentFilter;
+  var maxW=window.innerWidth-40,maxH=window.innerHeight*0.5;
+  var ratio=Math.min(maxW/editorImg.width,maxH/editorImg.height,1);
+  c.width=Math.floor(editorImg.width*ratio);
+  c.height=Math.floor(editorImg.height*ratio);
   ctx.clearRect(0,0,c.width,c.height);
   ctx.save();
   ctx.translate(c.width/2,c.height/2);
   ctx.rotate(editorRotation*Math.PI/180);
   ctx.scale(editorFlipH?-1:1,editorFlipV?-1:1);
-  ctx.filter=filter;
+  if(ctx.filter!==undefined)ctx.filter=filter;
   ctx.drawImage(editorImg,-c.width/2,-c.height/2,c.width,c.height);
-  ctx.restore()
+  ctx.restore();
 }
-['eBright','eContrast','eSaturate','eBlur','eHue','eSepia'].forEach(function(id){var el=$(id);if(el)el.addEventListener('input',drawEditor)});
-window.setFilter=function(f,btn){document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');currentFilter=f;drawEditor()};
-window.switchTab=function(tab,btn){document.querySelectorAll('.editor-tab').forEach(function(t){t.classList.remove('active')});btn.classList.add('active');['adjustPanel','filtersPanel','transformPanel'].forEach(function(p){$(p).style.display='none'});$(tab+'Panel').style.display='block'};
+function resetEditorSliders(){
+  $('eBright').value=100;$('eContrast').value=100;$('eSaturate').value=100;
+  $('eBlur').value=0;$('eHue').value=0;$('eSepia').value=0;
+}
 window.rotateImg=function(deg){editorRotation=(editorRotation+deg)%360;drawEditor()};
 window.flipImg=function(dir){if(dir==='h')editorFlipH=!editorFlipH;else editorFlipV=!editorFlipV;drawEditor()};
 window.resetEditor=function(){editorRotation=0;editorFlipH=false;editorFlipV=false;currentFilter='none';resetEditorSliders();drawEditor();showToast('Сброшено')};
@@ -521,27 +615,129 @@ window.saveImage=function(){
   var c=$('editorCanvas');
   var link=document.createElement('a');link.download='floyii_'+Date.now()+'.png';
   link.href=c.toDataURL('image/png');link.click();
-  showToast('Сохранено!')
+  showToast('Сохранено!');
 };
 
-// КНОПКИ
-$('btnVoice').addEventListener('click',startVoice);
-$('btnIntellect').addEventListener('click',function(){openModal('chatModal')});
-$('btnBookmark').addEventListener('click',toggleBookmark);
-$('btnHome').addEventListener('click',window.goHome);
-$('btnTabs').addEventListener('click',function(){renderHistory();openModal('historyModal')});
-$('settingsFab').addEventListener('click',function(){syncUI();openModal('settingsModal')});
-$('profileFab').addEventListener('click',function(){renderProfile();openModal('profileModal')});
+// === SYNC UI ===
+function syncUI(){
+  var el;
+  el=$('tAnimations');if(el)el.className='toggle'+(settings.animations?' on':'');
+  el=$('tPowerSave');if(el)el.className='toggle'+(settings.powerSave?' on':'');
+  el=$('tAi');if(el)el.className='toggle'+(settings.ai?' on':'');
+  el=$('tVoice');if(el)el.className='toggle'+(settings.voice?' on':'');
+  el=$('tAutoAi');if(el)el.className='toggle'+(settings.autoAi?' on':'');
+  var sws=document.querySelectorAll('.swatch');
+  for(var i=0;i<sws.length;i++){
+    var t=sws[i].getAttribute('data-theme');
+    sws[i].className='swatch'+(t===settings.theme&&!settings.season?' active':'');
+    sws[i].onclick=(function(tt){return function(){setTheme(tt)}})(t);
+  }
+  var sbs=document.querySelectorAll('.season-btn');
+  for(var j=0;j<sbs.length;j++){
+    var s=sbs[j].getAttribute('data-season');
+    sbs[j].className='season-btn'+(s===settings.season?' active':'');
+    sbs[j].onclick=(function(ss){return function(){setSeason(ss)}})(s);
+  }
+}
+function toggleSetting(k){
+  settings[k]=!settings[k];saveAll();applyTheme();syncUI();
+}
 
-// SPLASH
-setTimeout(function(){var sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},700)}},2000);
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init(){
+  log('Floyii init start');
+  loadAll();
+  applyTheme();
+  renderShortcuts();
+  syncUI();
+  $('dailyQuote').textContent=QUOTES[new Date().getDate()%QUOTES.length];
 
-// INIT
-applyTheme();renderShortcuts();syncUI();
-showToast('Floyii готов');
+  // Сплэш
+  setTimeout(function(){
+    var sp=$('splash');if(sp)sp.className='hide';
+    var app=$('app');if(app)app.className='show';
+  },1800);
 
-}catch(e){
-  document.body.innerHTML='<div style="padding:20px;color:#e4e2f0;font-family:monospace"><h2>Ошибка запуска</h2><pre style="white-space:pre-wrap;color:#e85d75">'+e.message+'\n'+e.stack+'</pre><button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#8b5cf6;color:#fff;border:none;border-radius:8px">Перезагрузить</button></div>';
+  // Обработчики
+  $('urlBar').onkeydown=function(e){if(e.keyCode===13){e.preventDefault();navigate(this.value);this.blur()}};
+  $('startSearch').onkeydown=function(e){if(e.keyCode===13){e.preventDefault();var u=normalize(this.value);this.value='';if(u)navigate(u)}};
+  $('btnVoice').onclick=startVoice;
+  $('btnIntellect').onclick=function(){openModal('chatModal')};
+  $('btnBookmark').onclick=toggleBookmark;
+  $('btnHome').onclick=window.goHome;
+  $('btnTabs').onclick=function(){renderHistory();openModal('historyModal')};
+  $('settingsFab').onclick=function(){syncUI();openModal('settingsModal')};
+  $('profileFab').onclick=function(){renderProfile();openModal('profileModal')};
+  $('applySettings').onclick=function(){saveAll();applyTheme();closeModal('settingsModal');showToast('Сохранено')};
+  $('saveShortcutBtn').onclick=window.saveShortcut;
+  $('chatSend').onclick=sendChat;
+  $('chatInput').onkeydown=function(e){if(e.keyCode===13){e.preventDefault();sendChat()}};
+
+  // Тогглы
+  $('tAnimations').onclick=function(){toggleSetting('animations')};
+  $('tPowerSave').onclick=function(){toggleSetting('powerSave')};
+  $('tAi').onclick=function(){toggleSetting('ai')};
+  $('tVoice').onclick=function(){toggleSetting('voice')};
+  $('tAutoAi').onclick=function(){toggleSetting('autoAi')};
+
+  // Редактор
+  $('chooseFile').onclick=function(){$('fileInput').click()};
+  $('resetEd').onclick=window.resetEditor;
+  $('saveImg').onclick=window.saveImage;
+  $('rotLeft').onclick=function(){window.rotateImg(-90)};
+  $('rotRight').onclick=function(){window.rotateImg(90)};
+  $('flipH').onclick=function(){window.flipImg('h')};
+  $('flipV').onclick=function(){window.flipImg('v')};
+  $('fileInput').onchange=function(e){
+    var file=e.target.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var img=new Image();
+      img.onload=function(){editorImg=img;editorRotation=0;editorFlipH=false;editorFlipV=false;currentFilter='none';resetEditorSliders();drawEditor()};
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  var sliders=['eBright','eContrast','eSaturate','eBlur','eHue','eSepia'];
+  for(var i=0;i<sliders.length;i++){
+    (function(id){$(id).oninput=drawEditor})(sliders[i]);
+  }
+  var fbtns=document.querySelectorAll('.filter-btn');
+  for(var j=0;j<fbtns.length;j++){
+    fbtns[j].onclick=(function(btn){return function(){
+      for(var k=0;k<fbtns.length;k++)fbtns[k].className='filter-btn';
+      btn.className='filter-btn active';
+      currentFilter=btn.getAttribute('data-filter');
+      drawEditor();
+    }})(fbtns[j]);
+  }
+  var etabs=document.querySelectorAll('.editor-tab');
+  for(var m=0;m<etabs.length;m++){
+    etabs[m].onclick=(function(tab){return function(){
+      for(var n=0;n<etabs.length;n++)etabs[n].className='editor-tab';
+      tab.className='editor-tab active';
+      var panel=tab.getAttribute('data-tab');
+      $('adjustPanel').style.display=panel==='adjust'?'block':'none';
+      $('filtersPanel').style.display=panel==='filters'?'block':'none';
+      $('transformPanel').style.display=panel==='transform'?'block':'none';
+    }})(etabs[m]);
+  }
+
+  // Клик по фону модалки
+  var overlays=document.querySelectorAll('.modal-overlay');
+  for(var o=0;o<overlays.length;o++){
+    (function(ov){ov.onclick=function(e){if(e.target===ov)ov.className='modal-overlay'}})(overlays[o]);
+  }
+
+  log('Floyii init done');
+  showToast('Floyii готов');
+}
+
+// Запуск
+if(document.readyState==='complete'||document.readyState==='interactive'){
+  setTimeout(init,10);
+}else{
+  window.onload=init;
 }
 </script>
 </body>
