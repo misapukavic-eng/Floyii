@@ -26,8 +26,73 @@
     transition:background 500ms ease, color 500ms ease;
     -webkit-font-smoothing:antialiased;
   }
-  #app { display:flex; flex-direction:column; height:100%; position:relative; }
 
+  /* Splash Screen */
+  #splashScreen {
+    position:fixed; inset:0; background:#0d0b1a;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:9999; opacity:1;
+    transition:opacity 900ms cubic-bezier(.16, 1, .3, 1);
+  }
+  #splashScreen.hide { opacity:0; pointer-events:none; }
+  .splash-logo {
+    width:96px; height:96px; border-radius:22px; background:#1c1938;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 12px 48px rgba(139,92,246,.35);
+    animation:splashLogoIn 1000ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .splash-logo svg { width:60px; height:60px; }
+  @keyframes splashLogoIn {
+    0%   { opacity:0; transform:scale(.3) rotate(-15deg); }
+    55%  { opacity:1; transform:scale(1.12) rotate(5deg); }
+    100% { opacity:1; transform:scale(1) rotate(0); }
+  }
+  .splash-name {
+    display:flex; gap:1px; margin-top:22px;
+    font-size:36px; font-weight:700; color:#e4e2f0; letter-spacing:-1.5px;
+  }
+  .splash-letter {
+    display:inline-block; opacity:0;
+    transform:translateY(26px) scale(.8);
+    animation:splashLetterIn 700ms cubic-bezier(.16, 1, .3, 1) forwards;
+    animation-delay:calc(400ms + var(--d));
+  }
+  @keyframes splashLetterIn {
+    0%   { opacity:0; transform:translateY(26px) scale(.8); }
+    60%  { opacity:1; transform:translateY(-4px) scale(1.05); }
+    100% { opacity:1; transform:translateY(0) scale(1); }
+  }
+  .splash-sub {
+    font-size:12px; color:#5a5778; letter-spacing:3px; text-transform:uppercase;
+    margin-top:8px; opacity:0; transform:translateY(10px);
+    animation:splashSubIn 800ms cubic-bezier(.16, 1, .3, 1) 1000ms forwards;
+  }
+  @keyframes splashSubIn {
+    0%   { opacity:0; transform:translateY(10px); }
+    100% { opacity:1; transform:translateY(0); }
+  }
+  .splash-loader {
+    width:150px; height:3px; background:#1c1938; border-radius:2px;
+    margin-top:42px; overflow:hidden; opacity:0;
+    animation:splashLoaderIn 500ms ease 1200ms forwards;
+  }
+  @keyframes splashLoaderIn {
+    from { opacity:0; transform:scaleX(.5); }
+    to   { opacity:1; transform:scaleX(1); }
+  }
+  .splash-loader-bar {
+    height:100%; width:0%;
+    background:linear-gradient(90deg, #8b5cf6, #5ec28a);
+    border-radius:2px;
+    animation:splashLoaderFill 1500ms cubic-bezier(.4, 0, .2, 1) 1200ms forwards;
+  }
+  @keyframes splashLoaderFill {
+    0%   { width:0%; }
+    65%  { width:80%; }
+    100% { width:100%; }
+  }
+
+  #app { display:flex; flex-direction:column; height:100%; position:relative; }
   #topBar {
     display:flex; align-items:center; gap:6px;
     background:var(--bg-3); padding:8px 10px;
@@ -44,8 +109,7 @@
     transition:border-color 500ms ease, background 500ms ease, box-shadow 500ms ease;
   }
   #urlWrap:focus-within {
-    border-color:var(--accent);
-    background:var(--bg-2);
+    border-color:var(--accent); background:var(--bg-2);
     box-shadow:0 0 0 3px rgba(139,92,246,.15);
   }
   #lockIcon { font-size:11px; color:var(--accent); margin-right:6px; }
@@ -79,171 +143,7 @@
     font-size:10px; min-width:16px; height:16px;
     border-radius:8px; display:flex; align-items:center; justify-content:center;
     padding:0 4px; font-weight:700;
-  }
-
-  #suggestions {
-    position:absolute;
-    top:calc(100% + 8px);
-    left:0; right:0;
-    background:var(--bg-2);
-    border:1px solid var(--border);
-    border-radius:16px;
-    box-shadow:0 16px 40px rgba(0,0,0,.6);
-    z-index:150;
-    opacity:0;
-    transform:translateY(-12px) scale(.96);
-    transform-origin:top center;
-    pointer-events:none;
-    transition:opacity 550ms cubic-bezier(.16,1,.3,1),
-               transform 650ms cubic-bezier(.16,1,.3,1);
-    max-height:62vh;
-    overflow-y:auto;
-  }
-  #suggestions.show { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
-  .sug-item {
-    display:flex; align-items:center; gap:12px;
-    padding:12px 14px;
-    cursor:pointer;
-    border-bottom:1px solid var(--border);
-    transition:background 350ms ease, padding-left 400ms ease;
-  }
-  .sug-item:last-child { border-bottom:none; }
-  .sug-item:hover, .sug-item.active { background:var(--bg-hover); padding-left:18px; }
-  .sug-item:active { transform:scale(.98); }
-  .sug-item .sug-icon {
-    width:32px; height:32px; border-radius:9px;
-    background:var(--bg-3); color:var(--accent);
-    display:flex; align-items:center; justify-content:center;
-    font-size:15px; font-weight:700; flex-shrink:0;
-  }
-  .sug-item.ai .sug-icon {
-    background:linear-gradient(135deg, var(--accent), var(--accent-dim));
-    color:#fff;
-  }
-  .sug-item .sug-body { flex:1; min-width:0; }
-  .sug-item .sug-title {
-    font-size:13.5px; color:var(--text);
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .sug-item .sug-sub {
-    font-size:11px; color:var(--text-mute);
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  .sug-item .sug-type {
-    font-size:10px; color:var(--text-mute);
-    text-transform:uppercase; letter-spacing:.5px;
-    padding:2px 6px; background:var(--bg-3);
-    border-radius:5px;
-  }
-  .sug-item.ai .sug-type {
-    background:linear-gradient(135deg, var(--accent), var(--accent-dim));
-    color:#fff;
-  }
-
-  #intellectHeader { display:flex; align-items:center; gap:12px; padding:16px 20px 8px; }
-  #intellectAvatar {
-    width:44px; height:44px; border-radius:12px;
-    background:linear-gradient(135deg, var(--accent), var(--accent-dim));
-    display:flex; align-items:center; justify-content:center;
-    font-size:22px; color:#fff;
-    box-shadow:0 4px 12px rgba(139,92,246,.4);
-    animation:intellectPulse 3.5s ease-in-out infinite;
-  }
-  @keyframes intellectPulse {
-    0%,100% { box-shadow:0 4px 12px rgba(139,92,246,.4); }
-    50% { box-shadow:0 4px 24px rgba(139,92,246,.7); }
-  }
-  #intellectInfo { flex:1; }
-  #intellectTitle { font-size:15px; font-weight:700; color:var(--text); }
-  #intellectSub { font-size:11px; color:var(--accent); }
-  #intellectChat {
-    padding:12px 20px;
-    max-height:45vh;
-    overflow-y:auto;
-    display:flex; flex-direction:column; gap:12px;
-  }
-  .chat-bubble {
-    max-width:82%;
-    padding:12px 14px;
-    border-radius:16px;
-    font-size:14px;
-    line-height:1.45;
-    animation:bubbleIn 600ms cubic-bezier(.16,1,.3,1);
-    word-wrap:break-word;
-  }
-  @keyframes bubbleIn { from { opacity:0; transform:translateY(14px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
-  .chat-bubble.user { background:var(--accent); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
-  .chat-bubble.ai { background:var(--bg-3); color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; border:1px solid var(--border); }
-  .chat-bubble .typing { display:inline-flex; gap:4px; align-items:center; }
-  .chat-bubble .typing span {
-    width:6px; height:6px; border-radius:50%; background:var(--accent);
-    animation:typing 1.6s ease-in-out infinite;
-  }
-  .chat-bubble .typing span:nth-child(2) { animation-delay:.25s; }
-  .chat-bubble .typing span:nth-child(3) { animation-delay:.5s; }
-  @keyframes typing {
-    0%,60%,100% { transform:translateY(0); opacity:.4; }
-    30% { transform:translateY(-6px); opacity:1; }
-  }
-  #intellectInputRow {
-    display:flex; gap:8px; align-items:center;
-    padding:12px 20px 20px;
-    border-top:1px solid var(--border);
-  }
-  #intellectInput {
-    flex:1; background:var(--bg-3); color:var(--text);
-    border:1px solid var(--border); border-radius:22px;
-    padding:12px 16px; font-size:14px; outline:none;
-    transition:border-color 300ms, box-shadow 300ms;
-  }
-  #intellectInput:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(139,92,246,.15); }
-  .intellect-btn {
-    width:42px; height:42px; border-radius:50%;
-    background:var(--bg-3); color:var(--text);
-    border:1px solid var(--border); cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    font-size:18px; flex-shrink:0;
-    transition:background 300ms, transform 400ms var(--spring-slow), border-color 300ms;
-  }
-  .intellect-btn:hover { border-color:var(--accent); }
-  .intellect-btn:active { transform:scale(.88); }
-  .intellect-btn.send { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .intellect-btn.send:hover { background:var(--accent-dim); }
-  .intellect-btn.recording { background:var(--danger); color:#fff; border-color:var(--danger); animation:recPulse 1.4s ease-in-out infinite; }
-  @keyframes recPulse {
-    0%,100% { box-shadow:0 0 0 0 rgba(232,93,117,.7); }
-    50% { box-shadow:0 0 0 8px rgba(232,93,117,0); }
-  }
-
-  #fpsCounter {
-    position:fixed;
-    top:calc(56px + var(--safe-top));
-    right:16px;
-    background:rgba(0,0,0,.75);
-    color:#5ec28a;
-    font-family:"Courier New", monospace;
-    font-size:12px;
-    font-weight:700;
-    padding:5px 10px;
-    border-radius:8px;
-    z-index:400;
-    opacity:0;
-    transform:translateY(-8px);
-    transition:opacity 500ms ease, transform 500ms cubic-bezier(.16,1,.3,1);
-    pointer-events:none;
-    backdrop-filter:blur(8px);
-    letter-spacing:.5px;
-    border:1px solid rgba(94,194,138,.3);
-    display:flex; align-items:center; gap:6px;
-  }
-  #fpsCounter.show { opacity:1; transform:translateY(0); }
-  #fpsCounter .fps-dot {
-    width:6px; height:6px; border-radius:50%; background:#5ec28a;
-    animation:fpsBlink 1.8s ease-in-out infinite;
-  }
-  @keyframes fpsBlink { 0%,100% { opacity:1; } 50% { opacity:.3; } }
-  #fpsCounter.warn { color:#fbbf24; border-color:rgba(251,191,36,.3); }
-  #fpsCounter.warn .fps-dot { background:#fbbf24; }
+  }f24; }
   #fpsCounter.bad { color:#e85d75; border-color:rgba(232,93,117,.3); }
   #fpsCounter.bad .fps-dot { background:#e85d75; }
 
@@ -418,3 +318,1303 @@
     background:transparent; color:var(--text-dim); border:none;
     font-size:22px; cursor:pointer; padding:4px 8px; border-radius:6px;
     transition:background 300ms, color 300ms, transform 400ms
+  #suggestions {
+    position:absolute; top:calc(100% + 8px); left:0; right:0;
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,.6);
+    z-index:150; opacity:0;
+    transform:translateY(-12px) scale(.96);
+    transform-origin:top center; pointer-events:none;
+    transition:opacity 550ms cubic-bezier(.16,1,.3,1),
+               transform 650ms cubic-bezier(.16,1,.3,1);
+    max-height:62vh; overflow-y:auto;
+  }
+  #suggestions.show { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+  .sug-item {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px; cursor:pointer;
+    border-bottom:1px solid var(--border);
+    transition:background 350ms ease, padding-left 400ms ease;
+  }
+  .sug-item:last-child { border-bottom:none; }
+  .sug-item:hover, .sug-item.active { background:var(--bg-hover); padding-left:18px; }
+  .sug-item:active { transform:scale(.98); }
+  .sug-item .sug-icon {
+    width:32px; height:32px; border-radius:9px;
+    background:var(--bg-3); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:700; flex-shrink:0;
+  }
+  .sug-item.ai .sug-icon { background:linear-gradient(135deg, var(--accent), var(--accent-dim)); color:#fff; }
+  .sug-item .sug-body { flex:1; min-width:0; }
+  .sug-item .sug-title { font-size:13.5px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sug-item .sug-sub { font-size:11px; color:var(--text-mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sug-item .sug-type { font-size:10px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.5px; padding:2px 6px; background:var(--bg-3); border-radius:5px; }
+  .sug-item.ai .sug-type { background:linear-gradient(135deg, var(--accent), var(--accent-dim)); color:#fff; }
+
+  #intellectHeader { display:flex; align-items:center; gap:12px; padding:16px 20px 8px; }
+  #intellectAvatar {
+    width:44px; height:44px; border-radius:12px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:#fff;
+    box-shadow:0 4px 12px rgba(139,92,246,.4);
+    animation:intellectPulse 3.5s ease-in-out infinite;
+  }
+  @keyframes intellectPulse { 0%,100% { box-shadow:0 4px 12px rgba(139,92,246,.4); } 50% { box-shadow:0 4px 24px rgba(139,92,246,.7); } }
+  #intellectInfo { flex:1; }
+  #intellectTitle { font-size:15px; font-weight:700; color:var(--text); }
+  #intellectSub { font-size:11px; color:var(--accent); }
+  #intellectChat { padding:12px 20px; max-height:45vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+  .chat-bubble { max-width:82%; padding:12px 14px; border-radius:16px; font-size:14px; line-height:1.45; animation:bubbleIn 600ms cubic-bezier(.16,1,.3,1); word-wrap:break-word; }
+  @keyframes bubbleIn { from { opacity:0; transform:translateY(14px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .chat-bubble.user { background:var(--accent); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .chat-bubble.ai { background:var(--bg-3); color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; border:1px solid var(--border); }
+  .chat-bubble .typing { display:inline-flex; gap:4px; align-items:center; }
+  .chat-bubble .typing span { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:typing 1.6s ease-in-out infinite; }
+  .chat-bubble .typing span:nth-child(2) { animation-delay:.25s; }
+  .chat-bubble .typing span:nth-child(3) { animation-delay:.5s; }
+  @keyframes typing { 0%,60%,100% { transform:translateY(0); opacity:.4; } 30% { transform:translateY(-6px); opacity:1; } }
+  #intellectInputRow { display:flex; gap:8px; align-items:center; padding:12px 20px 20px; border-top:1px solid var(--border); }
+  #intellectInput { flex:1; background:var(--bg-3); color:var(--text); border:1px solid var(--border); border-radius:22px; padding:12px 16px; font-size:14px; outline:none; transition:border-color 300ms, box-shadow 300ms; }
+  #intellectInput:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(139,92,246,.15); }
+  .intellect-btn { width:42px; height:42px; border-radius:50%; background:var(--bg-3); color:var(--text); border:1px solid var(--border); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; transition:background 300ms, transform 400ms var(--spring-slow), border-color 300ms; }
+  .intellect-btn:hover { border-color:var(--accent); }
+  .intellect-btn:active { transform:scale(.88); }
+  .intellect-btn.send { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .intellect-btn.send:hover { background:var(--accent-dim); }
+  .intellect-btn.recording { background:var(--danger); color:#fff; border-color:var(--danger); animation:recPulse 1.4s ease-in-out infinite; }
+  @keyframes recPulse { 0%,100% { box-shadow:0 0 0 0 rgba(232,93,117,.7); } 50% { box-shadow:0 0 0 8px rgba(232,93,117,0); } }
+
+  #fpsCounter {
+    position:fixed; top:calc(56px + var(--safe-top)); right:16px;
+    background:rgba(0,0,0,.75); color:#5ec28a;
+    font-family:"Courier New", monospace; font-size:12px; font-weight:700;
+    padding:5px 10px; border-radius:8px; z-index:400;
+    opacity:0; transform:translateY(-8px);
+    transition:opacity 500ms ease, transform 500ms cubic-bezier(.16,1,.3,1);
+    pointer-events:none; backdrop-filter:blur(8px); letter-spacing:.5px;
+    border:1px solid rgba(94,194,138,.3);
+    display:flex; align-items:center; gap:6px;
+  }
+  #fpsCounter.show { opacity:1; transform:translateY(0); }
+  #fpsCounter .fps-dot { width:6px; height:6px; border-radius:50%; background:#5ec28a; animation:fpsBlink 1.8s ease-in-out infinite; }
+  @keyframes fpsBlink { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+  #fpsCounter.warn { color:#fbbf24; border-color:rgba(251,191,36,.3); }
+  #fpsCounter.warn .fps-dot { background:#fbbf24; }
+  #fpsCounter.bad { color:#e85d75; border-color:rgba(232,93,117,.3); }
+  #fpsCounter.bad .fps-dot { background:#e85d75; }
+
+  #content { flex:1; position:relative; overflow:hidden; background:#fff; }
+  iframe { width:100%; height:100%; border:none; background:#fff; display:block; }
+  #progressBar { position:absolute; top:0; left:0; height:3px; width:0%; background:var(--accent); transition:width 450ms cubic-bezier(.4,0,.2,1); z-index:10; }
+
+  #startPage {
+    position:absolute; inset:0; background:var(--bg);
+    display:flex; flex-direction:column; align-items:center;
+    padding:30px 16px 90px; overflow-y:auto;
+    animation:fadeIn 700ms cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+
+  .season-bg { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .season-bg > * { position:absolute; }
+  .snowflake { color:#fff; opacity:.7; font-size:18px; animation:snowFall linear infinite; text-shadow:0 0 6px rgba(160,216,255,.8); }
+  @keyframes snowFall { 0%{transform:translateY(-20px) rotate(0);opacity:0;} 10%{opacity:.8;} 90%{opacity:.8;} 100%{transform:translateY(105vh) rotate(360deg);opacity:0;} }
+  .petal { color:#f472b6; opacity:.8; font-size:16px; animation:petalFall linear infinite; }
+  @keyframes petalFall { 0%{transform:translateY(-20px) translateX(0) rotate(0);opacity:0;} 10%{opacity:.9;} 50%{transform:translateY(50vh) translateX(30px) rotate(180deg);} 100%{transform:translateY(105vh) translateX(-20px) rotate(360deg);opacity:0;} }
+  .sun-ray { width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(245,158,11,.25) 0%, transparent 70%); animation:sunPulse 5s ease-in-out infinite; }
+  @keyframes sunPulse { 0%,100%{transform:scale(1);opacity:.5;} 50%{transform:scale(1.15);opacity:.8;} }
+  .firefly { width:6px; height:6px; border-radius:50%; background:#fbbf24; box-shadow:0 0 12px #fbbf24; animation:fireflyFloat 7s ease-in-out infinite; }
+  @keyframes fireflyFloat { 0%,100%{transform:translate(0,0);opacity:.3;} 25%{transform:translate(30px,-20px);opacity:1;} 50%{transform:translate(-20px,-40px);opacity:.6;} 75%{transform:translate(20px,-10px);opacity:1;} }
+  .leaf { color:#ea580c; opacity:.85; font-size:18px; animation:leafFall linear infinite; }
+  @keyframes leafFall { 0%{transform:translateY(-20px) translateX(0) rotate(0);opacity:0;} 10%{opacity:.9;} 50%{transform:translateY(50vh) translateX(-40px) rotate(180deg);} 100%{transform:translateY(105vh) translateX(30px) rotate(360deg);opacity:0;} }
+  .snowman { bottom:100px; right:20px; font-size:60px; animation:snowmanBob 4s ease-in-out infinite; filter:drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+  @keyframes snowmanBob { 0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-6px) rotate(2deg);} }
+  .sun-icon { top:20px; right:20px; font-size:56px; animation:sunRotate 25s linear infinite; filter:drop-shadow(0 0 16px rgba(245,158,11,.6)); }
+  @keyframes sunRotate { from{transform:rotate(0);} to{transform:rotate(360deg);} }
+  .flower-icon { bottom:100px; right:20px; font-size:56px; animation:flowerBob 4s ease-in-out infinite; filter:drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+  @keyframes flowerBob { 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-4px) rotate(4deg);} }
+  .autumn-icon { bottom:100px; right:20px; font-size:56px; animation:autumnBob 4s ease-in-out infinite; filter:drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+  @keyframes autumnBob { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-5px) rotate(3deg);} }
+
+  #startContent { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; width:100%; max-width:480px; }
+  #logoBlock { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  #logoAvatar { width:52px; height:52px; border-radius:16px; background:var(--bg-3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  #logoAvatar svg { width:34px; height:34px; }
+  #logoAvatar .f-letter { fill:var(--accent); transition:fill 500ms ease; }
+  #logoAvatar .dot { fill:var(--ok); transition:fill 500ms ease; }
+  #logo { font-size:32px; font-weight:700; letter-spacing:-1px; color:var(--text); }
+  #logoSub { color:var(--text-mute); font-size:12px; margin-bottom:28px; letter-spacing:.5px; }
+  #startSearch { width:100%; background:var(--bg-2); color:var(--text); border:1px solid var(--border); border-radius:24px; padding:14px 20px; font-size:15px; outline:none; margin-bottom:26px; transition:border-color 500ms ease, background 500ms ease, box-shadow 500ms ease; }
+  #startSearch:focus { border-color:var(--accent); background:var(--bg-3); box-shadow:0 0 0 3px rgba(139,92,246,.15); }
+
+  .shortcuts { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; width:100%; }
+  .shortcut { display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; padding:8px 4px; border-radius:12px; transition:background 350ms ease, transform 400ms var(--spring-slow); position:relative; }
+  .shortcut:hover { background:var(--bg-3); transform:translateY(-3px); }
+  .shortcut:active { transform:scale(.94); }
+  .shortcut .icon { width:52px; height:52px; border-radius:14px; background:var(--bg-3); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; border:1px solid var(--border); color:var(--text); transition:border-color 300ms, transform 400ms var(--spring-slow); }
+  .shortcut:hover .icon { border-color:var(--accent); transform:scale(1.06); }
+  .shortcut .label { font-size:11px; color:var(--text-dim); text-align:center; overflow:hidden; text-overflow:ellipsis; max-width:76px; white-space:nowrap; }
+  .shortcut .sc-del { position:absolute; top:-4px; right:-4px; width:20px; height:20px; border-radius:50%; background:var(--danger); color:#fff; border:none; cursor:pointer; display:none; align-items:center; justify-content:center; font-size:13px; line-height:1; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .shortcut:hover .sc-del { display:flex; }
+  .shortcut.add-new .icon { background:transparent; border:2px dashed var(--border); color:var(--text-dim); font-size:24px; }
+  .shortcut.add-new:hover .icon { border-color:var(--accent); color:var(--accent); }
+  .shortcut.add-new:hover { background:transparent; }
+
+  #fabGroup { position:fixed; right:16px; bottom:calc(16px + var(--safe-bottom)); display:flex; flex-direction:column-reverse; gap:10px; z-index:100; }
+  .fab { width:52px; height:52px; border-radius:50%; background:var(--bg-3); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.5); transition:transform 400ms var(--spring-slow), box-shadow 400ms ease; overflow:hidden; color:var(--text); }
+  .fab:active { transform:scale(.88); }
+  .fab:hover { box-shadow:0 8px 28px rgba(0,0,0,.6), 0 0 0 4px rgba(139,92,246,.15); }
+  .fab img { width:100%; height:100%; object-fit:cover; }
+  .fab .emoji { font-size:24px; }
+  .fab .initials { font-size:16px; font-weight:700; color:#fff; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, var(--accent), var(--accent-dim)); }
+  #settingsFab { width:46px; height:46px; background:var(--bg-3); border:1.5px solid var(--border); font-size:20px; transition:transform 400ms var(--spring-slow), border-color 300ms, box-shadow 400ms; }
+  #settingsFab:hover { border-color:var(--accent); box-shadow:0 0 0 4px rgba(139,92,246,.15); }
+
+  #toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(100px) scale(.9); background:var(--bg-3); color:var(--text); padding:12px 20px; border-radius:12px; font-size:13px; z-index:600; transition:transform 600ms cubic-bezier(.16,1,.3,1), opacity 600ms ease; opacity:0; max-width:90%; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.5); border:1px solid var(--border); pointer-events:none; }
+  #toast.show { transform:translateX(-50%) translateY(0) scale(1); opacity:1; }
+
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0); display:flex; align-items:flex-end; justify-content:center; z-index:500; opacity:0; pointer-events:none; transition:opacity 750ms cubic-bezier(.16,1,.3,1), background 750ms cubic-bezier(.16,1,.3,1); }
+  .modal-backdrop.show { opacity:1; pointer-events:auto; background:rgba(0,0,0,.72); }
+  .modal { background:var(--bg-2); border-radius:24px 24px 0 0; width:100%; max-width:520px; max-height:88vh; display:flex; flex-direction:column; border:1px solid var(--border); border-bottom:none; box-shadow:0 -16px 48px rgba(0,0,0,.7); transform:translateY(110%); transition:transform var(--modal-ease); padding-bottom:var(--safe-bottom); }
+  .modal-backdrop.show .modal { transform:translateY(0); }
+  .modal-header { padding:16px 20px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); position:relative; }
+  .modal-header::before { content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%); width:40px; height:4px; border-radius:2px; background:var(--border); transition:width 600ms cubic-bezier(.16,1,.3,1), background 600ms ease; }
+  .modal-backdrop.show .modal-header::before { background:var(--text-mute); width:48px; }
+  .modal-header h2 { font-size:16px; font-weight:600; color:var(--text); margin-top:4px; }
+  .modal-header .close-x { background:transparent; color:var(--text-dim); border:none; font-size:22px; cursor:pointer; padding:4px 8px; border-radius:6px; transition:background 300ms, color 300ms, transform 400ms var(--spring-slow); }
+  .modal-header .close-x:hover { color:var(--text); background:var(--bg-hover); }
+  .modal-header .close-x:active { transform:rotate(90deg) scale(.88); }
+  .modal-body { padding:8px 20px 20px; overflow-y:auto; }
+
+  .section-title { font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:1.2px; margin:18px 0 6px; font-weight:600; }
+  .section-title:first-child { margin-top:8px; }
+  .setting-row { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border); gap:12px; }
+  .setting-row:last-child { border-bottom:none; }
+  .setting-label { flex:1; }
+  .setting-label .name { font-size:14px; color:var(--text); margin-bottom:2px; }
+  .setting-label .desc { font-size:12px; color:var(--text-mute); line-height:1.4; }
+  .toggle { position:relative; width:46px; height:26px; background:var(--bg-3); border-radius:13px; cursor:pointer; flex-shrink:0; border:1px solid var(--border); transition:background 500ms ease, border-color 500ms ease; }
+  .toggle::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; background:var(--text-dim); border-radius:50%; transition:transform 600ms cubic-bezier(.34,1.56,.64,1), background 500ms ease; }
+  .toggle.on { background:var(--accent); border-color:var(--accent); }
+  .toggle.on::after { transform:translateX(20px); background:#fff; }
+
+  .presets { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .preset-btn { background:var(--bg-3); color:var(--text); border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-size:12px; cursor:pointer; transition:all 400ms ease; }
+  .preset-btn:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+  .preset-btn:active { transform:scale(.94); }
+  .preset-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  .theme-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:8px; }
+  .theme-swatch { aspect-ratio:1; border-radius:12px; cursor:pointer; border:2px solid transparent; position:relative; overflow:hidden; transition:transform 400ms var(--spring-slow), border-color 300ms; }
+  .theme-swatch:hover { transform:scale(1.08); }
+  .theme-swatch.active { border-color:var(--accent); }
+  .theme-swatch .split { position:absolute; inset:0; display:flex; }
+  .theme-swatch .split > div { flex:1; }
+
+  .season-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+  .season-btn { background:var(--bg-3); border:1px solid var(--border); border-radius:12px; padding:12px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--text); font-size:12px; transition:all 400ms var(--spring-slow); }
+  .season-btn:hover { border-color:var(--accent); transform:translateY(-3px); }
+  .season-btn:active { transform:scale(.94); }
+  .season-btn.active { border-color:var(--accent); background:var(--bg-hover); }
+  .season-btn .season-icon { font-size:24px; transition:transform 400ms var(--spring-slow); }
+  .season-btn:hover .season-icon { transform:scale(1.15) rotate(-8deg); }
+  .season-btn .season-name { font-size:11px; color:var(--text-dim); }
+  .season-btn.active .season-name { color:var(--accent); }
+
+  .color-row { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .color-row:last-child { border-bottom:none; }
+  .color-row label { flex:1; font-size:14px; color:var(--text); }
+  .color-row input[type=color] { width:44px; height:36px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:transparent; transition:transform 300ms var(--spring-slow); }
+  .color-row input[type=color]:hover { transform:scale(1.05); }
+
+  .slider-row { padding:12px 0; border-bottom:1px solid var(--border); }
+  .slider-row:last-child { border-bottom:none; }
+  .slider-row label { display:flex; justify-content:space-between; font-size:14px; color:var(--text); margin-bottom:10px; }
+  .slider-row label span { color:var(--accent); font-weight:600; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); height:6px; cursor:pointer; }
+
+  .apply-btn { width:100%; background:var(--accent); color:#fff; border:none; padding:14px; border-radius:12px; font-siz
+              <div id="fpsCounter"><span class="fps-dot"></span><span id="fpsText">-- FPS</span></div>
+
+<div id="fabGroup">
+  <button class="fab" id="profileFab" aria-label="Профиль"><span class="emoji">👤</span></button>
+  <button class="fab" id="settingsFab" aria-label="Настройки">⚙</button>
+</div>
+
+<div class="modal-backdrop" id="profileModal"><div class="modal"><div class="modal-header"><h2>Профиль</h2><button class="close-x" id="closeProfile">×</button></div><div class="modal-body" id="profileBody"></div></div></div>
+<div class="modal-backdrop" id="avatarModal"><div class="modal"><div class="modal-header"><h2>Выбрать аватарку</h2><button class="close-x" id="closeAvatar">×</button></div><div class="modal-body"><div class="avatar-grid" id="avatarGrid"></div><label class="upload-btn" for="avatarUpload"><span>📷</span> Загрузить своё фото</label><input type="file" id="avatarUpload" accept="image/*" style="display:none"></div></div></div>
+
+<div class="modal-backdrop" id="intellectModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Floyii Intellect</h2><button class="close-x" id="closeIntellect">×</button></div>
+    <div class="modal-body" style="padding:0;">
+      <div id="intellectHeader">
+        <div id="intellectAvatar">✨</div>
+        <div id="intellectInfo">
+          <div id="intellectTitle">Floyii Intellect</div>
+          <div id="intellectSub">ИИ-помощник · всегда онлайн</div>
+        </div>
+      </div>
+      <div id="intellectChat"></div>
+      <div id="intellectInputRow">
+        <button class="intellect-btn" id="intellectVoice" title="Голос">🎤</button>
+        <input id="intellectInput" type="text" placeholder="Спросите что-нибудь..." autocomplete="off">
+        <button class="intellect-btn send" id="intellectSend" title="Отправить">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cameraModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Поиск по камере</h2><button class="close-x" id="closeCamera">×</button></div>
+    <div class="modal-body" style="padding:12px 20px 20px;">
+      <div id="cameraPreview" style="width:100%; aspect-ratio:1; background:var(--bg-3); border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--text-mute); font-size:14px; overflow:hidden; position:relative;">
+        <video id="cameraVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none; border-radius:14px;"></video>
+        <div id="cameraPlaceholder">Нажмите «Открыть камеру»</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="auth-btn auth-google" id="cameraOpen" style="margin-bottom:0; flex:1;">📷 Открыть камеру</button>
+        <button class="auth-btn auth-guest" id="cameraSnap" style="margin-bottom:0; flex:1;">📸 Снять</button>
+      </div>
+      <input type="file" id="cameraUpload" accept="image/*" capture="environment" style="display:none">
+      <label class="upload-btn" for="cameraUpload" style="margin-top:12px;">🖼 Выбрать фото из галереи</label>
+      <div id="cameraResult" style="margin-top:12px; color:var(--text-dim); font-size:13px; text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="addShortcutModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Добавить ярлык</h2><button class="close-x" id="closeAddShortcut">×</button></div>
+    <div class="modal-body" style="padding:12px 20px 20px;">
+      <div class="editor-row"><label>Название</label><input type="text" id="scName" maxlength="20" placeholder="Например: YouTube"></div>
+      <div class="editor-row"><label>URL</label><input type="text" id="scUrl" maxlength="200" placeholder="youtube.com или https://youtube.com"></div>
+      <div class="editor-row"><label>Иконка (эмодзи или буква)</label><input type="text" id="scIcon" maxlength="4" placeholder="▶ или Y"></div>
+      <button class="apply-btn" id="saveShortcutBtn">Добавить</button>
+      <button class="reset-btn" id="cancelShortcutBtn">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Настройки</h2><button class="close-x" id="closeSettings">×</button></div>
+    <div class="modal-body" style="padding:12px 16px 20px;">
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🎨</span> Оформление</div>
+        <div class="theme-grid" id="themeGrid" style="padding:0 16px 12px;">
+          <div class="theme-swatch active" data-theme="violet"><div class="split"><div style="background:#0d0b1a"></div><div style="background:#8b5cf6"></div></div></div>
+          <div class="theme-swatch" data-theme="midnight"><div class="split"><div style="background:#0a0e1a"></div><div style="background:#4a7fd6"></div></div></div>
+          <div class="theme-swatch" data-theme="nord"><div class="split"><div style="background:#2e3440"></div><div style="background:#88c0d0"></div></div></div>
+          <div class="theme-swatch" data-theme="mono"><div class="split"><div style="background:#111111"></div><div style="background:#aaaaaa"></div></div></div>
+          <div class="theme-swatch" data-theme="sepia"><div class="split"><div style="background:#2a211a"></div><div style="background:#c9a26b"></div></div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🌸</span> Сезоны</div>
+        <div class="season-grid" id="seasonGrid" style="padding:0 16px 12px;">
+          <div class="season-btn" data-season="winter"><div class="season-icon">❄</div><div class="season-name">Зима</div></div>
+          <div class="season-btn" data-season="spring"><div class="season-icon">🌸</div><div class="season-name">Весна</div></div>
+          <div class="season-btn" data-season="summer"><div class="season-icon">☀</div><div class="season-name">Лето</div></div>
+          <div class="season-btn" data-season="autumn"><div class="season-icon">🍂</div><div class="season-name">Осень</div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🎨</span> Цвета</div>
+        <div class="color-row" style="padding:12px 16px;"><label>Акцент</label><input type="color" id="accentColor" value="#8b5cf6"></div>
+        <div class="color-row" style="padding:12px 16px;"><label>Фон</label><input type="color" id="bgColor" value="#0d0b1a"></div>
+        <div class="color-row" style="padding:12px 16px;"><label>Текст</label><input type="color" id="textColor" value="#e4e2f0"></div>
+        <div class="slider-row" style="padding:12px 16px;"><label>Размер шрифта <span id="fontSizeVal">14</span>px</label><input type="range" id="fontSize" min="11" max="20" value="14"></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🎬</span> Производительность</div>
+        <div class="slider-row" style="padding:12px 16px;"><label>Ограничение FPS <span id="fpsLimitVal">60</span></label><input type="range" id="fpsLimit" min="15" max="144" step="1" value="60"></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Счётчик FPS</div><div class="desc">Показывать кадры в секунду</div></div><div class="toggle" id="toggleFps"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Плавные анимации</div><div class="desc">Отключи для старых ПК</div></div><div class="toggle on" id="toggleAnimations"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Аппаратное ускорение</div><div class="desc">GPU для рендера</div></div><div class="toggle on" id="toggleGpu"></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">⚡</span> Скорость</div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Мгновенный переход</div><div class="desc">Без прогресс-бара</div></div><div class="toggle" id="toggleInstant"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Блокировка рекламы</div><div class="desc">Скрывать рекламные элементы</div></div><div class="toggle" id="toggleAdblock"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Предзагрузка ссылок</div><div class="desc">Грузить популярные сайты заранее</div></div><div class="toggle" id="togglePrefetch"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Кэш страниц</div><div class="desc">Хранить локально посещённые страницы</div></div><div class="toggle on" id="toggleCache"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Автозаполнение форм</div><div class="desc">Запоминать поля</div></div><div class="toggle on" id="toggleAutofill"></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🧹</span> Оптимизация</div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Режим для старых ПК</div><div class="desc">Отключает анимации, снег, эффекты</div></div><div class="toggle" id="toggleOldPc"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Без изображений</div><div class="desc">Только текст</div></div><div class="toggle" id="toggleNoImages"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Без JavaScript</div><div class="desc">Максимальная экономия</div></div><div class="toggle" id="toggleNoJs"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Экономия памяти</div><div class="desc">Закрывать старые вкладки</div></div><div class="toggle" id="toggleMemory"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Компактный режим</div><div class="desc">Меньше панели</div></div><div class="toggle" id="toggleCompact"></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🔒</span> Приватность и сеть</div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Не сохранять историю</div><div class="desc">Забывать переходы</div></div><div class="toggle" id="toggleNoHistory"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Свайпы назад/вперёд</div><div class="desc">Жесты на экране</div></div><div class="toggle on" id="toggleGestures"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Показывать плитки</div><div class="desc">Быстрые ссылки на старте</div></div><div class="toggle on" id="toggleShortcuts"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Подсказки при вводе</div><div class="desc">История + закладки + ИИ</div></div><div class="toggle on" id="toggleSuggestions"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">DNS over HTTPS</div><div class="desc">Безопасный DNS</div></div><div class="toggle on" id="toggleDoh"></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🤖</span> Floyii Intellect</div>
+        <div class="setting-row"><div class="setting-label"><div class="name">ИИ-помощник</div><div class="desc">Встроенный ИИ в поиске</div></div><div class="toggle on" id="toggleAi"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Голосовой ввод</div><div class="desc">Web Speech API</div></div><div class="toggle on" id="toggleVoice"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Поиск по камере</div><div class="desc">Анализ фото и видео</div></div><div class="toggle on" id="toggleCamera"></div></div>
+        <div class="setting-row"><div class="setting-label"><div class="name">Авто-ответы ИИ</div><div class="desc">Отвечать в чате автоматически</div></div><div class="toggle on" id="toggleAutoAi"></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header"><span class="sh-icon">🎯</span> Пресеты</div>
+        <div class="presets" style="padding:0 16px 16px;">
+          <button class="preset-btn" data-preset="fast">Быстрый</button>
+          <button class="preset-btn" data-preset="balanced">Баланс</button>
+          <button class="preset-btn" data-preset="oldpc">Старый ПК</button>
+          <button class="preset-btn" data-preset="text">Только текст</button>
+        </div>
+      </div>
+      <button class="apply-btn" id="applySettings">Применить</button>
+      <button class="reset-btn" id="resetSettings">Сбросить всё</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tabsModal"><div class="modal"><div class="modal-header"><h2>Вкладки</h2><button class="close-x" id="closeTabs">×</button></div><div class="modal-body" id="tabsBody"></div></div></div>
+<div class="modal-backdrop" id="bookmarksModal"><div class="modal"><div class="modal-header"><h2>Закладки</h2><button class="close-x" id="closeBookmarks">×</button></div><div class="modal-body" id="bookmarksBody"></div></div></div>
+<div class="modal-backdrop" id="historyModal"><div class="modal"><div class="modal-header"><h2>История</h2><button class="close-x" id="closeHistory">×</button></div><div class="modal-body" id="historyBody"></div></div></div>
+
+<div id="toast"></div>
+              <script>
+(function() {
+  "use strict";
+
+  const splash = document.getElementById("splashScreen");
+  if (splash) {
+    const hideSplash = () => {
+      setTimeout(() => {
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 900);
+      }, 1900);
+    };
+    if (document.readyState === "complete") hideSplash();
+    else window.addEventListener("load", hideSplash);
+  }
+
+  const IS_APK = !!window.android || !!window.Capacitor;
+  const $ = id => document.getElementById(id);
+
+  const frame = $("frame"), startPage = $("startPage"), urlBar = $("urlBar"), startSearch = $("startSearch");
+  const progress = $("progressBar"), btnBookmark = $("btnBookmark"), btnTabs = $("btnTabs");
+  const tabCount = $("tabCount"), toast = $("toast");
+  const settingsModal = $("settingsModal"), closeSettings = $("closeSettings"), applySettings = $("applySettings"), resetSettings = $("resetSettings");
+  const tabsModal = $("tabsModal"), closeTabs = $("closeTabs"), tabsBody = $("tabsBody");
+  const bookmarksModal = $("bookmarksModal"), closeBookmarks = $("closeBookmarks"), bookmarksBody = $("bookmarksBody");
+  const historyModal = $("historyModal"), closeHistory = $("closeHistory"), historyBody = $("historyBody");
+  const profileModal = $("profileModal"), closeProfile = $("closeProfile"), profileBody = $("profileBody");
+  const avatarModal = $("avatarModal"), closeAvatar = $("closeAvatar"), avatarGrid = $("avatarGrid"), avatarUpload = $("avatarUpload");
+  const profileFab = $("profileFab"), settingsFab = $("settingsFab");
+  const shortcutsGrid = $("shortcutsGrid"), seasonBg = $("seasonBg");
+  const suggestions = $("suggestions"), fpsCounter = $("fpsCounter"), fpsText = $("fpsText");
+  const intellectModal = $("intellectModal"), closeIntellect = $("closeIntellect"), intellectChat = $("intellectChat"), intellectInput = $("intellectInput"), intellectSend = $("intellectSend"), intellectVoice = $("intellectVoice");
+  const cameraModal = $("cameraModal"), closeCamera = $("closeCamera"), cameraVideo = $("cameraVideo"), cameraPlaceholder = $("cameraPlaceholder"), cameraOpen = $("cameraOpen"), cameraSnap = $("cameraSnap"), cameraUpload = $("cameraUpload"), cameraResult = $("cameraResult");
+  const addShortcutModal = $("addShortcutModal"), closeAddShortcut = $("closeAddShortcut"), saveShortcutBtn = $("saveShortcutBtn"), cancelShortcutBtn = $("cancelShortcutBtn");
+  const scName = $("scName"), scUrl = $("scUrl"), scIcon = $("scIcon");
+  const btnVoice = $("btnVoice"), btnCamera = $("btnCamera"), btnIntellect = $("btnIntellect");
+
+  const THEMES = {
+    violet:{ bg:"#0d0b1a", bg2:"#14122a", bg3:"#1c1938", bgHover:"#262246", border:"#2a2650", text:"#e4e2f0", textDim:"#8a87a8", textMute:"#5a5778", accent:"#8b5cf6", accentDim:"#6d4bd1" },
+    midnight:{ bg:"#0a0e1a", bg2:"#0f1424", bg3:"#151b30", bgHover:"#1c2440", border:"#1e2744", text:"#dde3f0", textDim:"#8894b0", textMute:"#5a6888", accent:"#4a7fd6", accentDim:"#3a65ad" },
+    nord:{ bg:"#2e3440", bg2:"#333a48", bg3:"#3b4252", bgHover:"#434c5e", border:"#4c566a", text:"#eceff4", textDim:"#a8b1c0", textMute:"#6c7a8c", accent:"#88c0d0", accentDim:"#6da8b8" },
+    mono:{ bg:"#111111", bg2:"#181818", bg3:"#202020", bgHover:"#2a2a2a", border:"#333333", text:"#eeeeee", textDim:"#999999", textMute:"#666666", accent:"#aaaaaa", accentDim:"#888888" },
+    sepia:{ bg:"#2a211a", bg2:"#30261e", bg3:"#382c23", bgHover:"#44362b", border:"#4a3b2f", text:"#f0e6d8", textDim:"#b8a48c", textMute:"#7a6b5a", accent:"#c9a26b", accentDim:"#a8854f" }
+  };
+  const SEASONS = {
+    winter:{ bg:"#0a1220", bg2:"#0f1a2e", bg3:"#14233d", bgHover:"#1c3050", border:"#274568", text:"#e6f0fa", textDim:"#8aa5c4", textMute:"#557094", accent:"#5eb3e4", accentDim:"#3f8cc0", ok:"#a0d8ff" },
+    spring:{ bg:"#141a14", bg2:"#1a231a", bg3:"#202c1e", bgHover:"#2a3a26", border:"#334a2e", text:"#e8f0e0", textDim:"#9ab08c", textMute:"#6a7e5e", accent:"#f472b6", accentDim:"#c45a94", ok:"#84cc16" },
+    summer:{ bg:"#1a1408", bg2:"#241b0c", bg3:"#2e2310", bgHover:"#3d2f16", border:"#4a3a1c", text:"#f8f0dc", textDim:"#c4a878", textMute:"#8a7450", accent:"#f59e0b", accentDim:"#c47f08", ok:"#10b981" },
+    autumn:{ bg:"#1a1008", bg2:"#24150a", bg3:"#2e1b0e", bgHover:"#3d2412", border:"#4a2c16", text:"#f4e4d4", textDim:"#c4a08a", textMute:"#8a6a54", accent:"#ea580c", accentDim:"#b84408", ok:"#fbbf24" }
+  };
+  const AVATARS = ["😊","😎","🦊","🐱","🐶","🦁","🐼","🐸","🦄","🐧","🐵","🐨","🌟","🔥","💎","🎮","🎨","🚀","🌙","☀","❄","🌸","🍀","🎯"];
+  const FONTS = [
+    { id:"system", label:"Системный", preview:"Floyii" },
+    { id:"serif", label:"Serif", preview:"Floyii" },
+    { id:"mono", label:"Mono", preview:"Floyii" },
+    { id:"rounded", label:"Rounded", preview:"Floyii" },
+    { id:"cursive", label:"Cursive", preview:"Floyii" },
+    { id:"bold", label:"Impact", preview:"Floyii" }
+  ];
+  const PREFIXES = ["", "VIP", "PRO", "★", "✦", "⚡", "👑", "🚀", "🔥", "💎", "MOD", "DEV"];
+
+  const defaultShortcuts = [
+    { name:"Wikipedia", url:"https://ru.wikipedia.org", icon:"W" },
+    { name:"GitHub", url:"https://github.com", icon:"G" },
+    { name:"Habr", url:"https://habr.com", icon:"H" },
+    { name:"Яндекс", url:"https://yandex.ru", icon:"Я" },
+    { name:"StackOverflow", url:"https://stackoverflow.com", icon:"S" },
+    { name:"MDN", url:"https://developer.mozilla.org", icon:"M" },
+    { name:"Example", url:"https://example.com", icon:"E" },
+    { name:"W3C", url:"https://www.w3.org", icon:"W3" }
+  ];
+  let shortcuts = [];
+  try { const s = localStorage.getItem("floyii_shortcuts"); if (s) shortcuts = JSON.parse(s); } catch (e) {}
+  if (!Array.isArray(shortcuts) || shortcuts.length === 0) shortcuts = defaultShortcuts.slice();
+  function saveShortcuts() { try { localStorage.setItem("floyii_shortcuts", JSON.stringify(shortcuts)); } catch (e) {} }
+
+  const defaults = {
+    theme:"violet", season:null, accent:"#8b5cf6", bg:"#0d0b1a", text:"#e4e2f0",
+    fontSize:14, compact:false, animations:true, instant:false, gpu:true, adblock:false,
+    oldPc:false, noImages:false, noJs:false, memory:false, noHistory:false, gestures:true,
+    shortcuts:true, suggestions:true, prefetch:false, cache:true, doh:true,
+    fpsLimit:60, showFps:false, autofill:true,
+    ai:true, voice:true, camera:true, autoAi:true
+  };
+  let settings = { ...defaults };
+  try { const s = localStorage.getItem("floyii_v10"); if (s) settings = { ...defaults, ...JSON.parse(s) }; } catch (e) {}
+  function saveSettings() { try { localStorage.setItem("floyii_v10", JSON.stringify(settings)); } catch (e) {} }
+
+  let profile = { auth:null, name:"Гость", email:"", avatar:null, avatarType:"emoji", font:"system", prefix:"" };
+  try { const s = localStorage.getItem("floyii_profile_v7"); if (s) profile = { ...profile, ...JSON.parse(s) }; } catch (e) {}
+  function saveProfile() { try { localStorage.setItem("floyii_profile_v7", JSON.stringify(profile)); } catch (e) {} }
+
+  let bookmarks = [];
+  try { const s = localStorage.getItem("floyii_bookmarks"); if (s) bookmarks = JSON.parse(s); } catch (e) {}
+  function saveBookmarks() { try { localStorage.setItem("floyii_bookmarks", JSON.stringify(bookmarks)); } catch (e) {} }
+
+  let history = [];
+  try { const s = localStorage.getItem("floyii_history"); if (s) history = JSON.parse(s); } catch (e) {}
+  function saveHistory() { try { localStorage.setItem("floyii_history", JSON.stringify(history.slice(-200))); } catch (e) {} }
+
+  let fpsLast = performance.now(), fpsFrames = 0, fpsCurrent = 0, fpsRafId = null, lastRenderTime = 0;
+  function fpsLoop(now) {
+    fpsRafId = requestAnimationFrame(fpsLoop);
+    const limit = settings.fpsLimit || 60;
+    const targetInterval = 1000 / limit;
+    const dt = now - lastRenderTime;
+    if (dt < targetInterval - 1) return;
+    lastRenderTime = now - (dt % targetInterval);
+    fpsFrames++;
+    if (now - fpsLast >= 500) {
+      fpsCurrent = Math.round(fpsFrames * 1000 / (now - fpsLast));
+      fpsFrames = 0; fpsLast = now;
+      if (settings.showFps) {
+        fpsText.textContent = fpsCurrent + " FPS";
+        fpsCounter.classList.remove("warn", "bad");
+        if (fpsCurrent < 25) fpsCounter.classList.add("bad");
+        else if (fpsCurrent < 45) fpsCounter.classList.add("warn");
+      }
+    }
+  }
+  fpsRafId = requestAnimationFrame(fpsLoop);
+
+  function updateFpsCounterVisibility() {
+    fpsCounter.classList.toggle("show", !!settings.showFps);
+    if (settings.showFps) fpsText.textContent = (fpsCurrent || "--") + " FPS";
+  }
+
+  function applyTheme() {
+    const r = document.documentElement.style;
+    let palette = settings.theme ? THEMES[settings.theme] : null;
+    if (settings.season && SEASONS[settings.season]) {
+      palette = { ...palette, ...SEASONS[settings.season] };
+      settings.accent = SEASONS[settings.season].accent;
+      settings.bg = SEASONS[settings.season].bg;
+      settings.text = SEASONS[settings.season].text;
+    }
+    if (palette) {
+      r.setProperty("--bg", palette.bg); r.setProperty("--bg-2", palette.bg2);
+      r.setProperty("--bg-3", palette.bg3); r.setProperty("--bg-hover", palette.bgHover);
+      r.setProperty("--border", palette.border); r.setProperty("--text", palette.text);
+      r.setProperty("--text-dim", palette.textDim); r.setProperty("--text-mute", palette.textMute);
+      r.setProperty("--accent", palette.accent); r.setProperty("--accent-dim", palette.accentDim);
+      if (palette.ok) r.setProperty("--ok", palette.ok);
+    }
+    if (settings.accent) r.setProperty("--accent", settings.accent);
+    if (settings.bg) r.setProperty("--bg", settings.bg);
+    if (settings.text) r.setProperty("--text", settings.text);
+    document.body.style.fontSize = settings.fontSize + "px";
+    document.body.classList.toggle("compact", settings.compact);
+    document.body.classList.toggle("no-anim", !settings.animations || settings.oldPc);
+    if (shortcutsGrid) shortcutsGrid.style.display = settings.shortcuts ? "grid" : "none";
+    renderSeasonFx();
+    updateFpsCounterVisibility();
+  }
+
+  function renderSeasonFx() {
+    seasonBg.innerHTML = "";
+    if (!settings.season || settings.oldPc || !settings.animations) return;
+    const s = settings.season;
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    if (s === "winter") {
+      for (let i = 0; i < 30; i++) {
+        const f = document.createElement("div"); f.className = "snowflake"; f.textContent = "❄";
+        f.style.left = rand(0,100)+"%"; f.style.top = "-20px";
+        f.style.fontSize = rand(12,22)+"px"; f.style.animationDuration = rand(8,18)+"s";
+        f.style.animationDelay = rand(-18,0)+"s"; seasonBg.appendChild(f);
+      }
+      const sm = document.createElement("div"); sm.className = "snowman"; sm.textContent = "⛄"; seasonBg.appendChild(sm);
+    } else if (s === "spring") {
+      for (let i = 0; i < 25; i++) {
+        const p = document.createElement("div"); p.className = "petal"; p.textContent = "🌸";
+        p.style.left = rand(0,100)+"%"; p.style.top = "-20px";
+        p.style.fontSize = rand(12,20)+"px"; p.style.animationDuration = rand(9,18)+"s";
+        p.style.animationDelay = rand(-18,0)+"s"; seasonBg.appendChild(p);
+      }
+      const fl = document.createElement("div"); fl.className = "flower-icon"; fl.textContent = "🌷"; seasonBg.appendChild(fl);
+    } else if (s === "summer") {
+      const sun = document.createElement("div"); sun.className = "sun-icon"; sun.textContent = "☀"; seasonBg.appendChild(sun);
+      for (let i = 0; i < 6; i++) {
+        const ray = document.createElement("div"); ray.className = "sun-ray";
+        ray.style.left = rand(-20,90)+"%"; ray.style.top = rand(-20,90)+"%";
+        ray.style.animationDelay = rand(-5,0)+"s"; seasonBg.appendChild(ray);
+      }
+      for (let i = 0; i < 8; i++) {
+        const ff = document.createElement("div"); ff.className = "firefly";
+        ff.style.left = rand(0,100)+"%"; ff.style.top = rand(20,90)+"%";
+        ff.style.animationDelay = rand(-7,0)+"s"; seasonBg.appendChild(ff);
+      }
+    } else if (s === "autumn") {
+      const icons = ["🍂","🍁","🍃"];
+      for (let i = 0; i < 25; i++) {
+        const l = document.createElement("div"); l.className = "leaf"; l.textContent = icons[i%icons.length];
+        l.style.left = rand(0,100)+"%"; l.style.top = "-20px";
+        l.style.fontSize = rand(14,22)+"px"; l.style.animationDuration = rand(8,18)+"s";
+        l.style.animationDelay = rand(-18,0)+"s"; seasonBg.appendChild(l);
+      }
+      const au = document.createElement("div"); au.className = "autumn-icon"; au.textContent = "🍄"; seasonBg.appendChild(au);
+    }
+  }
+
+  function renderShortcuts() {
+    shortcutsGrid.innerHTML = "";
+    shortcuts.forEach((s, i) => {
+      const el = document.createElement("div");
+      el.className = "shortcut";
+      el.innerHTML = `
+        <div class="icon">${s.icon || s.name.charAt(0).toUpperCase()}</div>
+        <div class="label">${s.name}</div>
+        <button class="sc-del" data-i="${i}">×</button>
+      `;
+      el.addEventListener("click", (e) => {
+        if (e.target.classList.contains("sc-del")) {
+          e.stopPropagation();
+          shortcuts.splice(i, 1);
+          saveShortcuts(); renderShortcuts();
+          showToast("Ярлык удалён");
+          return;
+        }
+        loadUrl(s.url);
+      });
+      shortcutsGrid.appendChild(el);
+    });
+    const add = document.createElement("div");
+    add.className = "shortcut add-new";
+    add.innerHTML = `<div class="icon">+</div><div class="label">Добавить</div>`;
+    add.addEventListener("click", () => {
+      scName.value = ""; scUrl.value = ""; scIcon.value = "";
+      addShortcutModal.classList.add("show");
+      setTimeout(() => scName.focus(), 400);
+    });
+    shortcutsGrid.appendChild(add);
+  }
+
+  function showToast(text) {
+    toast.textContent = text; toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 2500);
+  }
+
+  const SHORTCUTS = { wiki:"https://ru.wikipedia.org", gh:"https://github.com", yt:"https://www.youtube.com", g:"https://www.google.com", ya:"https://yandex.ru", so:"https://stackoverflow.com", habr:"https://habr.com", mdn:"https://developer.mozilla.org", vk:"https://vk.com", reddit:"https://www.reddit.com", hn:"https://news.ycombinator.com" };
+  const SHORTCUT_NAMES = { wiki:"Wikipedia", gh:"GitHub", yt:"YouTube", g:"Google", ya:"Яндекс", so:"StackOverflow", habr:"Habr", mdn:"MDN", vk:"VK", reddit:"Reddit", hn:"Hacker News" };
+
+  function normalize(input) {
+    const text = input.trim(); if (!text) return "";
+    const lower = text.toLowerCase();
+    if (SHORTCUTS[lower]) return SHORTCUTS[lower];
+    if (/^https?:\/\//i.test(text)) return text;
+    if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text)) return "https://" + text;
+    return "https://www.google.com/search?q=" + encodeURIComponent(text);
+  }
+
+  function renderSuggestions(query) {
+    if (!settings.suggestions) { suggestions.classList.remove("show"); return; }
+    const q = (query || "").trim().toLowerCase();
+    if (!q) { suggestions.classList.remove("show"); return; }
+
+    const items = [];
+    Object.keys(SHORTCUT_NAMES).forEach(cmd => {
+      if (cmd.startsWith(q) || SHORTCUT_NAMES[cmd].toLowerCase().includes(q)) {
+        items.push({ type:"shortcut", icon:"⚡", title:SHORTCUT_NAMES[cmd], sub:SHORTCUTS[cmd], url:SHORTCUTS[cmd], label:"Команда" });
+      }
+    });
+    bookmarks.forEach(b => {
+      if ((b.title||"").toLowerCase().includes(q) || (b.url||"").toLowerCase().includes(q)) {
+        items.push({ type:"bookmark", icon:"★", title:b.title || b.url, sub:b.url, url:b.url, label:"Закладка" });
+      }
+    });
+    history.slice().reverse().forEach(h => {
+      const t = h.title || h.url;
+      if (t.toLowerCase().includes(q) || h.url.toLowerCase().includes(q)) {
+        items.push({ type:"history", icon:"⏱", title:t, sub:h.url, url:h.url, label:"История" });
+      }
+    });
+    const seen = new Set();
+    const unique = items.filter(i => {
+      if (seen.has(i.url)) return false;
+      seen.add(i.url); return true;
+    }).slice(0, 8);
+
+    if (settings.ai) {
+      unique.push({
+        type:"ai", icon:"✨", title:'Спросить Floyii Intellect: "' + query.trim() + '"',
+        sub:"ИИ-помощник ответит", url:"AI:" + query.trim(), label:"Floyii"
+      });
+    }
+    unique.push({
+      type:"search", icon:"🔍", title:'Искать: "' + query.trim() + '"',
+      sub:"Google", url:"https://www.google.com/search?q=" + encodeURIComponent(query.trim()), label:"Поиск"
+    });
+
+    if (unique.length === 0) { suggestions.classList.remove("show"); return; }
+
+    suggestions.innerHTML = "";
+    unique.forEach(item => {
+      const el = document.createElement("div");
+      el.className = "sug-item" + (item.type === "ai" ? " ai" : "");
+      el.innerHTML = `
+        <div class="sug-icon">${item.icon}</div>
+        <div class="sug-body">
+          <div class="sug-title">${item.title}</div>
+          <div class="sug-sub">${item.sub}</div>
+        </div>
+        <div class="sug-type">${item.label}</div>
+      `;
+      el.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        if (item.type === "ai") {
+          suggestions.classList.remove("show");
+          urlBar.value = "";
+          openIntellect(query.trim());
+        } else {
+          loadUrl(item.url);
+          urlBar.value = item.url;
+          suggestions.classList.remove("show");
+          urlBar.blur();
+        }
+      });
+      suggestions.appendChild(el);
+    });
+    suggestions.classList.add("show");
+  }
+
+  urlBar.addEventListener("input", (e) => renderSuggestions(e.target.value));
+  urlBar.addEventListener("focus", () => { if (urlBar.value) renderSuggestions(urlBar.value); });
+  urlBar.addEventListener("blur", () => { setTimeout(() => suggestions.classList.remove("show"), 250); });
+
+  function openIntellect(prompt = "") {
+    intellectModal.classList.add("show");
+    if (prompt) {
+      intellectInput.value = prompt;
+      setTimeout(() => sendIntellect(), 500);
+    } else {
+      if (intellectChat.children.length === 0) {
+        addBubble("ai", "Привет! Я Floyii Intellect — твой ИИ-помощник. Спроси что-нибудь или используй 🎤 для голоса.");
+      }
+      setTimeout(() => intellectInput.focus(), 600);
+    }
+  }
+
+  function addBubble(who, text) {
+    const el = document.createElement("div");
+    el.className = "chat-bubble " + who;
+    el.textContent = text;
+    intellectChat.appendChild(el);
+    intellectChat.scrollTop = intellectChat.scrollHeight;
+    return el;
+  }
+
+  function addTyping() {
+    const el = document.createElement("div");
+    el.className = "chat-bubble ai";
+    el.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+    intellectChat.appendChild(el);
+    intellectChat.scrollTop = intellectChat.scrollHeight;
+    return el;
+  }
+
+  function intellectAnswer(prompt) {
+    const p = prompt.toLowerCase();
+    if (/привет|здравств|хай|hello|hi/.test(p)) return "Привет! Чем могу помочь? Могу подсказать сайт, объяснить тему или найти информацию.";
+    if (/погод/.test(p)) return "К сожалению, я не имею доступа к реальному прогнозу погоды в демо-режиме. Открой Яндекс.Погоду — я могу подсказать: скажи «открой погоду».";
+    if (/врем|час/.test(p)) return "Сейчас " + new Date().toLocaleTimeString("ru-RU") + ". Могу открыть календарь или напомнить о чём-то?";
+    if (/дата|число|сегодня/.test(p)) return "Сегодня " + new Date().toLocaleDateString("ru-RU", { weekday:"long", year:"numeric", month:"long", day:"numeric" }) + ".";
+    if (/открой|перейди|зайди/.test(p)) {
+      const m = p.match(/(?:открой|перейди|зайди)\s+(.+)/);
+      if (m) {
+        const target = m[1].trim();
+        const lower = target.toLowerCase();
+        if (SHORTCUTS[lower]) return "Открываю " + SHORTCUT_NAMES[lower] + "...";
+        if (target.includes(".")) return "Открываю " + target + "...";
+        return "Ищу «" + target + "» в Google...";
+      }
+    }
+    if (/найди|поищи|загугли/.test(p)) {
+      const m = p.match(/(?:найди|поищи|загугли)\s+(.+)/);
+      if (m) return "Ищу «" + m[1].trim() + "» в Google...";
+    }
+    if (/что такое|кто такой|объясни|расскажи/.test(p)) return "Отличный вопрос! В демо-режиме я не могу дать полноценный ответ, но могу открыть Wikipedia или Google по этой теме. Скажи «найди ...» или нажми на подсказку.";
+    if (/спасибо|благодар/.test(p)) return "Пожалуйста! Обращайся ещё 😊";
+    if (/пока|до свидан/.test(p)) return "До связи! Возвращайся, если что-то понадобится.";
+    return "Интересный вопрос! В демо-режиме я работаю по простым правилам. Могу: открыть сайт, найти в Google, подсказать время/дату, рассказать о браузере. Что именно тебя интересует?";
+  }
+
+  function sendIntellect() {
+    const text = intellectInput.value.trim();
+    if (!text) return;
+    addBubble("user", text);
+    intellectInput.value = "";
+    if (!settings.autoAi) return;
+    const typing = addTyping();
+    const delay = 800 + Math.random() * 900;
+    setTimeout(() => {
+      typing.remove();
+      const answer = intellectAnswer(text);
+      addBubble("ai", answer);
+      const p = text.toLowerCase();
+      const m = p.match(/(?:открой|перейди|зайди)\s+(.+)/);
+      if (m) {
+        const target = m[1].trim();
+        const lower = target.toLowerCase();
+        let url = null;
+        if (SHORTCUTS[lower]) url = SHORTCUTS[lower];
+        else if (target.includes(".")) url = "https://" + target;
+        else url = "https://www.google.com/search?q=" + encodeURIComponent(target);
+        setTimeout(() => {
+          intellectModal.classList.remove("show");
+          loadUrl(url);
+        }, 1500);
+      } else if (/найди|поищи|загугли/.test(p)) {
+        const m2 = p.match(/(?:найди|поищи|загугли)\s+(.+)/);
+        if (m2) {
+          const q = m2[1].trim();
+          setTimeout(() => {
+            intellectModal.classList.remove("show");
+            loadUrl("https://www.google.com/search?q=" + encodeURIComponent(q));
+          }, 1500);
+        }
+      }
+    }, delay);
+  }
+
+  intellectSend.addEventListener("click", sendIntellect);
+  intellectInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendIntellect(); } });
+  btnIntellect.addEventListener("click", () => openIntellect());
+  closeIntellect.addEventListener("click", () => intellectModal.classList.remove("show"));
+  intellectModal.addEventListener("click", (e) => { if (e.target === intellectModal) intellectModal.classList.remove("show"); });
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+
+  function startVoice(inputEl, btnEl, onResult) {
+    if (!SpeechRecognition) { showToast("Голосовой ввод не поддерживается"); return; }
+    if (!settings.voice) { showToast("Голосовой ввод отключён"); return; }
+    if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; btnEl.classList.remove("recording"); return; }
+    recognition = new SpeechRecognition();
+    recognition.lang = "ru-RU";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    btnEl.classList.add("recording");
+    recognition.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      inputEl.value = text;
+      if (onResult) onResult(text);
+      else showToast("Распознано: " + text);
+    };
+    recognition.onerror = (e) => { showToast("Ошибка голоса: " + (e.error || "unknown")); };
+    recognition.onend = () => { btnEl.classList.remove("recording"); recognition = null; };
+    try { recognition.start(); } catch (e) { showToast("Не удалось запустить голос"); btnEl.classList.remove("recording"); }
+  }
+
+  btnVoice.addEventListener("click", () => startVoice(urlBar, btnVoice, (text) => { urlBar.value = text; renderSuggestions(text); }));
+  intellectVoice.addEventListener("click", () => startVoice(intellectInput, intellectVoice, (text) => { intellectInput.value = text; setTimeout(sendIntellect, 400); }));
+
+  let cameraStream = null;
+  async function openCamera() {
+    if (!settings.camera) { showToast("Поиск по камере отключён"); return; }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      cameraVideo.srcObject = cameraStream;
+      cameraVideo.style.display = "block";
+      cameraPlaceholder.style.display = "none";
+      showToast("Камера открыта");
+    } catch (e) { showToast("Не удалось открыть камеру: " + (e.message || "")); }
+  }
+  function snapCamera() {
+    if (!cameraStream) { showToast("Сначала откройте камеру"); return; }
+    const canvas = document.createElement("canvas");
+    canvas.width = cameraVideo.videoWidth; canvas.height = cameraVideo.videoHeight;
+    canvas.getContext("2d").drawImage(cameraVideo, 0, 0);
+    cameraResult.textContent = "Фото снято. Анализирую через Floyii Intellect...";
+    setTimeout(() => { cameraResult.textContent = "Готово! Используйте Google Lens для точного поиска."; }, 2000);
+  }
+  cameraOpen.addEventListener("click", openCamera);
+  cameraSnap.addEventListener("click", snapCamera);
+  cameraUpload.addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    cameraResult.textContent = "Фото загружено. Анализирую...";
+    setTimeout(() => { cameraResult.textContent = "Готово! Используйте Google Lens для точного распознавания."; }, 2000);
+  });
+  btnCamera.addEventListener("click", () => {
+    if (!settings.camera) { showToast("Поиск по камере отключён"); return; }
+    cameraModal.classList.add("show"); cameraResult.textContent = "";
+  });
+  closeCamera.addEventListener("click", () => {
+    cameraModal.classList.remove("show");
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    cameraVideo.style.display = "none"; cameraPlaceholder.style.display = "block";
+  });
+  cameraModal.addEventListener("click", (e) => {
+    if (e.target === cameraModal) {
+      cameraModal.classList.remove("show");
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      cameraVideo.style.display = "none"; cameraPlaceholder.style.display = "block";
+    }
+  });
+
+  saveShortcutBtn.addEventListener("click", () => {
+    const name = scName.value.trim(); let url = scUrl.value.trim(); const icon = scIcon.value.trim();
+    if (!name) { showToast("Введите название"); return; }
+    if (!url) { showToast("Введите URL"); return; }
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    shortcuts.push({ name, url, icon: icon || name.charAt(0).toUpperCase() });
+    saveShortcuts(); renderShortcuts();
+    addShortcutModal.classList.remove("show");
+    showToast("Ярлык добавлен: " + name);
+  });
+  cancelShortcutBtn.addEventListener("click", () => addShortcutModal.classList.remove("show"));
+  closeAddShortcut.addEventListener("click", () => addShortcutModal.classList.remove("show"));
+  addShortcutModal.addEventListener("click", (e) => { if (e.target === addShortcutModal) addShortcutModal.classList.remove("show"); });
+
+  let tabs = [], activeTabId = null, nextId = 1;
+  function createTab(url = null, incognito = false) {
+    const id = nextId++;
+    const tab = { id, url:url||"", title:url?"Загрузка":(incognito?"Инкогнито":"Новая вкладка"), history:[], historyIndex:-1, incognito };
+    tabs.push(tab); switchToTab(id);
+    if (url) loadUrl(url);
+    if (settings.memory && tabs.length > 3) { const old = tabs[0]; if (old.id !== id) tabs.splice(0, 1); }
+    updateTabCount(); return tab;
+  }
+  function closeTab(id) {
+    const idx = tabs.findIndex(t => t.id === id); if (idx === -1) return;
+    tabs.splice(idx, 1);
+    if (tabs.length === 0) createTab();
+    else if (activeTabId === id) switchToTab(tabs[Math.min(idx, tabs.length-1)].id);
+    updateTabCount();
+  }
+  function switchToTab(id) {
+    activeTabId = id;
+    const tab = tabs.find(t => t.id === id); if (!tab) return;
+    document.body.classList.toggle("incognito", !!tab.incognito);
+    if (tab.url) {
+      startPage.style.display = "none"; frame.style.display = "block";
+      if (IS_APK && window.Android && window.Android.loadUrl) window.Android.loadUrl(tab.url);
+      else if (frame.src !== tab.url) frame.src = tab.url;
+      urlBar.value = tab.url;
+    } else {
+      startPage.style.display = "flex"; frame.style.display = "none";
+      if (IS_APK && window.Android && window.Android.goHome) window.Android.goHome();
+      else frame.src = "about:blank";
+      urlBar.value = "";
+    }
+    updateBookmarkIcon();
+  }
+  function getActiveTab() { return tabs.find(t => t.id === activeTabId); }
+  function updateTabCount() { tabCount.textContent = tabs.length; }
+  function loadUrl(url) {
+    const tab = getActiveTab(); if (!tab) return;
+    url = normalize(url); if (!url) return;
+    tab.url = url;
+    if (!settings.noHistory) { tab.history = tab.history.slice(0, tab.historyIndex+1); tab.history.push(url); tab.historyIndex = tab.history.length-1; }
+    else { tab.history = [url]; tab.historyIndex = 0; }
+    if (!tab.incognito) { history.push({ url, title:"", ts:Date.now() }); saveHistory(); }
+    startPage.style.display = "none"; frame.style.display = "block"; urlBar.value = url;
+    if (IS_APK && window.Android && window.Android.loadUrl) window.Android.loadUrl(url);
+    else frame.src = url;
+    if (!settings.instant && !settings.oldPc) {
+      progress.classList.add("active"); progress.style.width = "30%";
+      setTimeout(() => { if (progress.style.width === "30%") progress.style.width = "70%"; }, 400);
+    }
+    updateBookmarkIcon();
+  }
+  function goBack() {
+    const tab = getActiveTab(); if (!tab || tab.historyIndex <= 0) return;
+    tab.historyIndex--; const url = tab.history[tab.historyIndex];
+    tab.url = url; urlBar.value = url; startPage.style.display = "none"; frame.style.display = "block";
+    if (IS_APK && window.Android) window.Android.loadUrl(url); else frame.src = url;
+    updateBookmarkIcon();
+  }
+  function goForward() {
+    const tab = getActiveTab(); if (!tab || tab.historyIndex >= tab.history.length-1) return;
+    tab.historyIndex++; const url = tab.history[tab.historyIndex];
+    tab.url = url; urlBar.value = url; startPage.style.display = "none"; frame.style.display = "block";
+    if (IS_APK && window.Android) window.Android.loadUrl(url); else frame.src = url;
+    updateBookmarkIcon();
+  }
+  function updateBookmarkIcon() {
+    const tab = getActiveTab();
+    if (!tab || !tab.url) { btnBookmark.textContent = "☆"; btnBookmark.classList.remove("active"); return; }
+    const exists = bookmarks.some(b => b.url === tab.url);
+    btnBookmark.textContent = exists ? "★" : "☆";
+    btnBookmark.classList.toggle("active", exists);
+  }
+  function toggleBookmark() {
+    const tab = getActiveTab();
+    if (!tab || !tab.url) { showToast("Нет URL для закладки"); return; }
+    const idx = bookmarks.findIndex(b => b.url === tab.url);
+    if (idx >= 0) { bookmarks.splice(idx, 1); showToast("Удалено из закладок"); }
+    else { bookmarks.push({ url: tab.url, title: tab.title||tab.url }); showToast("Добавлено в закладки"); }
+    saveBookmarks(); updateBookmarkIcon();
+  }
+  function renderBookmarks() {
+    bookmarksBody.innerHTML = "";
+    if (bookmarks.length === 0) { bookmarksBody.innerHTML = '<div class="empty-state">Закладок пока нет</div>'; return; }
+    bookmarks.forEach((b, i) => {
+      const el = document.createElement("div"); el.className = "list-item";
+      el.innerHTML = `<div class="li-icon">${(b.title||"?").charAt(0).toUpperCase()}</div><div class="li-body"><div class="li-title">${b.title||"Без названия"}</div><div class="li-url">${b.url}</div></div><button class="li-del" data-i="${i}">×</button>`;
+      el.addEventListener("click", (e) => {
+        if (e.target.classList.contains("li-del")) { bookmarks.splice(i,1); saveBookmarks(); renderBookmarks(); updateBookmarkIcon(); }
+        else { loadUrl(b.url); bookmarksModal.classList.remove("show"); }
+      });
+      bookmarksBody.appendChild(el);
+    });
+  }
+  function renderHistory() {
+    historyBody.innerHTML = "";
+    if (history.length === 0) { historyBody.innerHTML = '<div class="empty-state">История пуста</div>'; return; }
+    history.slice().reverse().slice(0, 100).forEach(h => {
+      const el = document.createElement("div"); el.className = "list-item";
+      const title = h.title || (() => { try { return new URL(h.url).hostname; } catch(_) { return h.url; } })();
+      el.innerHTML = `<div class="li-icon">${(title||"?").charAt(0).toUpperCase()}</div><div class="li-body"><div class="li-title">${title}</div><div class="li-url">${h.url}</div></div>`;
+      el.addEventListener("click", () => { loadUrl(h.url); historyModal.classList.remove("show"); });
+      historyBody.appendChild(el);
+    });
+  }
+  function renderTabsList() {
+    tabsBody.innerHTML = "";
+    tabs.forEach(t => {
+      const el = document.createElement("div"); el.className = "list-item";
+      el.innerHTML = `<div class="li-icon">${t.incognito?"◐":"●"}</div><div class="li-body"><div class="li-title">${t.title||t.url||"Новая вкладка"}</div><div class="li-url">${t.url||"стартовая"}</div></div><button class="li-del" data-id="${t.id}">×</button>`;
+      el.addEventListener("click", (e) => {
+        if (e.target.classList.contains("li-del")) { closeTab(parseInt(e.target.dataset.id)); renderTabsList(); }
+        else { switchToTab(t.id); tabsModal.classList.remove("show"); }
+      });
+      tabsBody.appendChild(el);
+    });
+  }
+
+  function renderFab() {
+    if (profile.avatar && profile.avatarType === "image") profileFab.innerHTML = `<img src="${profile.avatar}" alt="">`;
+    else if (profile.avatar && profile.avatarType === "emoji") profileFab.innerHTML = `<span class="emoji">${profile.avatar}</span>`;
+    else if (profile.auth) profileFab.innerHTML = `<span class="initials">${(profile.name||"U").charAt(0).toUpperCase()}</span>`;
+    else profileFab.innerHTML = `<span class="emoji">👤</span>`;
+  }
+
+  function renderProfile() {
+    if (!profile.auth) {
+      profileBody.innerHTML = `
+        <div class="profile-header-card">
+          <div class="avatar-big" id="profileAvatarClick"><span style="font-size:44px;">👤</span></div>
+          <div class="profile-name-v7">Гость</div>
+          <div class="profile-email-v7">Не авторизован</div>
+        </div>
+        <div style="padding:20px;">
+          <button class="auth-btn auth-google" id="authGoogleBtn"><span class="icon">🔍</span> Продолжить с Google</button>
+          <button class="auth-btn auth-apple" id="authAppleBtn"><span class="icon"></span> Продолжить с Apple</button>
+          <button class="auth-btn auth-guest" id="authGuestBtn"><span class="icon">👤</span> Продолжить без аккаунта</button>
+        </div>
+      `;
+      $("authGoogleBtn").addEventListener("click", () => doAuth("google"));
+      $("authAppleBtn").addEventListener("click", () => doAuth("apple"));
+      $("authGuestBtn").addEventListener("click", () => doAuth("guest"));
+      $("profileAvatarClick").addEventListener("click", () => { avatarModal.classList.add("show"); renderAvatarGrid(); });
+      return;
+    }
+    const providerNames = { google:"Google", apple:"Apple", guest:"Гость" };
+    const fontClass = "font-" + (profile.font || "system");
+    const prefixHtml = profile.prefix ? `<div class="profile-prefix">${profile.prefix}</div>` : "";
+    const avatarHtml = profile.avatar && profile.avatarType === "image"
+      ? `<img src="${profile.avatar}" alt="">`
+      : profile.avatar && profile.avatarType === "emoji"
+        ? `<span style="font-size:44px;">${profile.avatar}</span>`
+        : `<span class="initials">${(profile.name||"U").charAt(0).toUpperCase()}</span>`;
+    profileBody.innerHTML = `
+      <div class="profile-header-card">
+        <div class="avatar-big" id="profileAvatarClick">${avatarHtml}</div>
+        ${prefixHtml}
+        <div class="profile-name-v7 ${fontClass}">${profile.name || "Пользователь"}</div>
+        <div class="profile-email-v7">${profile.email || providerNames[profile.auth] || ""}</div>
+      </div>
+      <div class="profile-actions">
+        <div class="profile-action" id="pEdit"><div class="pa-icon">✎</div><div class="pa-label">Изменить</div></div>
+        <div class="profile-action" id="pNewTab"><div class="pa-icon">+</div><div class="pa-label">Вкладка</div></div>
+        <div class="profile-action" id="pIncognito"><div class="pa-icon">◐</div><div class="pa-label">Инкогнито</div></div>
+        <div class="profile-action" id="pSettings"><div class="pa-icon">⚙</div><div class="pa-label">Настройки</div></div>
+      </div>
+      <div class="profile-stats-v7">
+        <div class="stat" id="statTabs"><div class="num">${tabs.length}</div><div class="lbl">Вкладки</div></div>
+        <div class="stat" id="statBookmarks"><div class="num">${bookmarks.length}</div><div class="lbl">Закладки</div></div>
+        <div class="stat" id="statHistory"><div class="num">${history.length}</div><div class="lbl">История</div></div>
+      </div>
+      <div class="profile-menu-v7">
+        <div class="list-item" id="pTabs"><div class="li-icon">▦</div><div class="li-body"><div class="li-title">Все вкладки</div></div></div>
+        <div class="list-item" id="pBookmarks"><div class="li-icon">★</div><div class="li-body"><div class="li-title">Закладки</div></div></div>
+        <div class="list-item" id="pHistory"><div class="li-icon">⏱</div><div class="li-body"><div class="li-title">История</div></div></div>
+        <div class="list-item" id="pLogout" style="border-bottom:none;"><div class="li-icon" style="color:var(--danger);">⏻</div><div class="li-body"><div class="li-title" style="color:var(--danger);">Выйти</div></div></div>
+      </div>
+    `;
+    $("profileAvatarClick").addEventListener("click", () => { avatarModal.classList.add("show"); renderAvatarGrid(); });
+    $("pEdit").addEventListener("click", () => renderProfileEditor());
+    $("pNewTab").addEventListener("click", () => { createTab(); profileModal.classList.remove("show"); });
+    $("pIncognito").addEventListener("click", () => { createTab(null, true); profileModal.classList.remove("show"); });
+    $("pSettings").addEventListener("click", () => { settingsModal.classList.add("show"); syncUI(); profileModal.classList.remove("show"); });
+    $("pTabs").addEventListener("click", () => { renderTabsList(); tabsModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("pBookmarks").addEventListener("click", () => { renderBookmarks(); bookmarksModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("pHistory").addEventListener("click", () => { renderHistory(); historyModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("statTabs").addEventListener("click", () => { renderTabsList(); tabsModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("statBookmarks").addEventListener("click", () => { renderBookmarks(); bookmarksModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("statHistory").addEventListener("click", () => { renderHistory(); historyModal.classList.add("show"); profileModal.classList.remove("show"); });
+    $("pLogout").addEventListener("click", () => {
+      profile = { auth:null, name:"Гость", email:"", avatar:null, avatarType:"emoji", font:"system", prefix:"" };
+      saveProfile(); renderFab(); renderProfile(); showToast("Вы вышли из аккаунта");
+    });
+  }
+
+  function renderProfileEditor() {
+    const avatarHtml = profile.avatar && profile.avatarType === "image"
+      ? `<img src="${profile.avatar}" alt="">`
+      : profile.avatar && profile.avatarType === "emoji"
+        ? `<span style="font-size:44px;">${profile.avatar}</span>`
+        : `<span class="initials">${(profile.name||"U").charAt(0).toUpperCase()}</span>`;
+    profileBody.innerHTML = `
+      <div class="profile-header-card">
+        <div class="avatar-big" id="profileAvatarClick">${avatarHtml}</div>
+        <div class="profile-name-v7 font-${profile.font||"system"}">${profile.name || "Пользователь"}</div>
+        <div class="profile-email-v7">${profile.email || ""}</div>
+      </div>
+      <div style="padding:16px 20px 0;">
+        <div class="editor-row"><label>Ник</label><input type="text" id="editNick" maxlength="24" placeholder="Введите ник..." value="${profile.name || ""}"></div>
+        <div class="editor-row"><label>Префикс</label><div class="prefix-grid" id="prefixGrid"></div><input type="text" id="editPrefix" maxlength="10" placeholder="Свой префикс..." value="${profile.prefix || ""}" style="margin-top:10px;"></div>
+        <div class="editor-row"><label>Шрифт</label><div class="font-grid" id="fontGrid"></div></div>
+      </div>
+      <div style="padding:16px 20px 20px;">
+        <button class="apply-btn" id="saveProfileBtn">Сохранить</button>
+        <button class="reset-btn" id="backProfileBtn">← Назад в профиль</button>
+      </div>
+    `;
+    const pg = $("prefixGrid");
+    PREFIXES.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "prefix-option" + (profile.prefix === p ? " active" : "");
+      el.textContent = p || "Без префикса";
+      el.addEventListener("click", () => {
+        profile.prefix = p; $("editPrefix").value = p;
+        pg.querySelectorAll(".prefix-option").forEach(x => x.classList.remove("active"));
+        el.classList.add("active");
+      });
+      pg.appendChild(el);
+    });
+    const fg = $("fontGrid");
+    FONTS.forEach(f => {
+      const el = document.createElement("div");
+      el.className = "font-option" + (profile.font === f.id ? " active" : "");
+      el.innerHTML = `<div class="font-preview font-${f.id}">${f.preview}</div><div class="font-label">${f.label}</div>`;
+      el.addEventListener("click", () => {
+        profile.font = f.id;
+        fg.querySelectorAll(".font-option").forEach(x => x.classList.remove("active"));
+        el.classList.add("active");
+      });
+      fg.appendChild(el);
+    });
+    $("profileAvatarClick").addEventListener("click", () => { avatarModal.classList.add("show"); renderAvatarGrid(); });
+    $("saveProfileBtn").addEventListener("click", () => {
+      const nick = $("editNick").value.trim();
+      if (nick) profile.name = nick;
+      profile.prefix = $("editPrefix").value.trim();
+      saveProfile(); renderFab(); renderProfile(); showToast("Профиль сохранён");
+    });
+    $("backProfileBtn").addEventListener("click", renderProfile);
+  }
+
+  function doAuth(provider) {
+    if (provider === "guest") profile = { auth:"guest", name:"Гость", email:"", avatar:null, avatarType:"emoji", font:"system", prefix:"" };
+    else if (provider === "google") profile = { auth:"google", name:"Пользователь Google", email:"user@gmail.com", avatar:null, avatarType:"emoji", font:"system", prefix:"" };
+    else if (provider === "apple") profile = { auth:"apple", name:"Пользователь Apple", email:"user@icloud.com", avatar:null, avatarType:"emoji", font:"system", prefix:"" };
+    saveProfile(); renderFab(); renderProfile();
+    showToast(provider === "guest" ? "Вы вошли как гость" : "Вход выполнен");
+  }
+
+  function renderAvatarGrid() {
+    avatarGrid.innerHTML = "";
+    AVATARS.forEach(em => {
+      const el = document.createElement("div");
+      el.className = "avatar-option" + (profile.avatarType === "emoji" && profile.avatar === em ? " active" : "");
+      el.textContent = em;
+      el.addEventListener("click", () => {
+        profile.avatar = em; profile.avatarType = "emoji";
+        saveProfile(); renderFab(); renderProfile(); renderAvatarGrid();
+        showToast("Аватарка выбрана");
+      });
+      avatarGrid.appendChild(el);
+    });
+  }
+  avatarUpload.addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      profile.avatar = ev.target.result; profile.avatarType = "image";
+      saveProfile(); renderFab(); renderProfile();
+      avatarModal.classList.remove("show");
+      showToast("Фото загружено");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const toggles = {
+    compact:$("toggleCompact"), animations:$("toggleAnimations"), instant:$("toggleInstant"), gpu:$("toggleGpu"),
+    adblock:$("toggleAdblock"), oldPc:$("toggleOldPc"), noImages:$("toggleNoImages"), noJs:$("toggleNoJs"),
+    memory:$("toggleMemory"), noHistory:$("toggleNoHistory"), gestures:$("toggleGestures"), shortcuts:$("toggleShortcuts"),
+    suggestions:$("toggleSuggestions"), prefetch:$("togglePrefetch"), cache:$("toggleCache"), doh:$("toggleDoh"),
+    fps:$("toggleFps"), autofill:$("toggleAutofill"), ai:$("toggleAi"), voice:$("toggleVoice"),
+    camera:$("toggleCamera"), autoAi:$("toggleAutoAi")
+  };
+  function syncUI() {
+    Object.keys(toggles).forEach(k => { if (toggles[k]) toggles[k].classList.toggle("on", !!settings[k]); });
+    const a = $("accentColor"), b = $("bgColor"), t = $("textColor");
+    if (a) a.value = settings.accent || "#8b5cf6";
+    if (b) b.value = settings.bg || "#0d0b1a";
+    if (t) t.value = settings.text || "#e4e2f0";
+    const fs = $("fontSize"); if (fs) fs.value = settings.fontSize;
+    const fsv = $("fontSizeVal"); if (fsv) fsv.textContent = settings.fontSize;
+    const fl = $("fpsLimit"); if (fl) fl.value = settings.fpsLimit;
+    const flv = $("fpsLimitVal"); if (flv) flv.textContent = settings.fpsLimit;
+    document.querySelectorAll(".theme-swatch").forEach(sw => sw.classList.toggle("active", sw.dataset.theme === settings.theme && !settings.season));
+    document.querySelectorAll(".season-btn").forEach(sb => sb.classList.toggle("active", sb.dataset.season === settings.season));
+  }
+  Object.keys(toggles).forEach(k => {
+    if (!toggles[k]) return;
+    toggles[k].addEventListener("click", () => {
+      settings[k] = !settings[k]; toggles[k].classList.toggle("on", settings[k]);
+      if (k === "oldPc" || k === "compact" || k === "shortcuts" || k === "animations") applyTheme();
+      if (k === "fps") updateFpsCounterVisibility();
+    });
+  });
+  document.querySelectorAll(".theme-swatch").forEach(sw => {
+    sw.addEventListener("click", () => {
+      settings.theme = sw.dataset.theme; settings.season = null;
+      const t = THEMES[settings.theme];
+      settings.accent = t.accent; settings.bg = t.bg; settings.text = t.text;
+      applyTheme(); syncUI();
+    });
+  });
+  document.querySelectorAll(".season-btn").forEach(sb => {
+    sb.addEventListener("click", () => {
+      const s = sb.dataset.season;
+      if (settings.season === s) {
+        settings.season = null; settings.theme = "violet";
+        const t = THEMES.violet; settings.accent = t.accent; settings.bg = t.bg; settings.text = t.text;
+        showToast("Сезон отключён");
+      } else {
+        settings.season = s; settings.theme = null;
+        const t = SEASONS[s]; settings.accent = t.accent; settings.bg = t.bg; settings.text = t.text;
+        const names = { winter:"Зима", spring:"Весна", summer:"Лето", autumn:"Осень" };
+        showToast("Сезон: " + names[s]);
+      }
+      applyTheme(); syncUI();
+    });
+  });
+  $("accentColor").addEventListener("input", (e) => { settings.accent = e.target.value; document.documentElement.style.setProperty("--accent", e.target.value); });
+  $("bgColor").addEventListener("input", (e) => { settings.bg = e.target.value; document.documentElement.style.setProperty("--bg", e.target.value); });
+  $("textColor").addEventListener("input", (e) => { settings.text = e.target.value; document.documentElement.style.setProperty("--text", e.target.value); });
+  $("fontSize").addEventListener("input", (e) => { settings.fontSize = parseInt(e.target.value, 10); $("fontSizeVal").textContent = settings.fontSize; document.body.style.fontSize = settings.fontSize + "px"; });
+  $("fpsLimit").addEventListener("input", (e) => { settings.fpsLimit = parseInt(e.target.value, 10); $("fpsLimitVal").textContent = settings.fpsLimit; });
+
+  const PRESETS = {
+    fast:{ instant:true, gpu:true, oldPc:false, noImages:false, noJs:false, memory:false, animations:true, compact:false, adblock:true, fpsLimit:120 },
+    balanced:{ instant:false, gpu:true, oldPc:false, noImages:false, noJs:false, memory:true, animations:true, compact:false, adblock:true, fpsLimit:60 },
+    oldpc:{ instant:true, gpu:false, oldPc:true, noImages:true, noJs:false, memory:true, animations:false, compact:true, adblock:true, fpsLimit:30 },
+    text:{ instant:true, gpu:false, oldPc:true, noImages:true, noJs:true, memory:true, animations:false, compact:true, adblock:true, fpsLimit:30 }
+  };
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      Object.assign(settings, PRESETS[btn.dataset.preset]); applyTheme(); syncUI();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+      showToast("Пресет: " + btn.textContent);
+    });
+  });
+
+  profileFab.addEventListener("click", () => { renderProfile(); profileModal.classList.add("show"); });
+  settingsFab.addEventListener("click", () => { settingsModal.classList.add("show"); syncUI(); });
+  closeProfile.addEventListener("click", () => profileModal.classList.remove("show"));
+  profileModal.addEventListener("click", (e) => { if (e.target === profileModal) profileModal.classList.remove("show"); });
+  closeAvatar.addEventListener("click", () => avatarModal.classList.remove("show"));
+  avatarModal.addEventListener("click", (e) => { if (e.target === avatarModal) avatarModal.classList.remove("show"); });
+  closeSettings.addEventListener("click", () => settingsModal.classList.remove("show"));
+  settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("show"); });
+  applySettings.addEventListener("click", () => { saveSettings(); applyTheme(); settingsModal.classList.remove("show"); showToast("Настройки сохранены"); });
+  resetSettings.addEventListener("click", () => { settings = { ...defaults }; saveSettings(); applyTheme(); syncUI(); showToast("Сброшено"); });
+  closeTabs.addEventListener("click", () => tabsModal.classList.remove("show"));
+  tabsModal.addEventListener("click", (e) => { if (e.target === tabsModal) tabsModal.classList.remove("show"); });
+  closeBookmarks.addEventListener("click", () => bookmarksModal.classList.remove("show"));
+  bookmarksModal.addEventListener("click", (e) => { if (e.target === bookmarksModal) bookmarksModal.classList.remove("show"); });
+  closeHistory.addEventListener("click", () => historyModal.classList.remove("show"));
+  historyModal.addEventListener("click", (e) => { if (e.target === historyModal) historyModal.classList.remove("show"); });
+
+  btnTabs.addEventListener("click", () => { renderTabsList(); tabsModal.classList.add("show"); });
+  btnBookmark.addEventListener("click", toggleBookmark);
+
+  frame.addEventListener("load", () => {
+    progress.style.width = "100%"; setTimeout(() => { progress.style.width = "0%"; }, 500);
+    const tab = getActiveTab();
+    if (tab && tab.url && !IS_APK) {
+      try { if (frame.contentDocument && frame.contentDocument.title) tab.title = frame.contentDocument.title; }
+      catch (e) { try { tab.title = new URL(tab.url).hostname; } catch (_) {} }
+    }
+  });
+
+  urlBar.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); loadUrl(urlBar.value); urlBar.blur(); suggestions.classList.remove("show"); } });
+  startSearch.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const url = normalize(startSearch.value); startSearch.value = ""; if (url) loadUrl(url); } });
+
+  let touchStartX = 0, touchStartY = 0, touchStartT = 0;
+  document.addEventListener("touchstart", (e) => {
+    if (!settings.gestures) return;
+    touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchStartT = Date.now();
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!settings.gestures) return;
+    const dx = e.changedTouches[0].clientX - touchStartX, dy = e.changedTouches[0].clientY - touchStartY;
+    if (Date.now() - touchStartT > 600 || Math.abs(dx) < 80 || Math.abs(dy) > 60) return;
+    if (dx > 0) goForward(); else goBack();
+  }, { passive: true });
+
+  window.__browser = {
+    onPageStarted: (url) => { if (!settings.instant && !settings.oldPc) { progress.classList.add("active"); progress.style.width = "30%"; } urlBar.value = url; },
+    onPageFinished: (url, title) => {
+      progress.style.width = "100%"; setTimeout(() => progress.style.width = "0%", 500);
+      const tab = getActiveTab();
+      if (tab) { tab.url = url; tab.title = title || (() => { try { return new URL(url).hostname; } catch(_) { return url; } })(); }
+      urlBar.value = url; updateBookmarkIcon();
+    },
+    onBackPressed: () => { const tab = getActiveTab(); if (tab && tab.historyIndex > 0) { goBack(); return true; } return false; },
+    openSettings: () => settingsModal.classList.add("show"),
+    openBookmarks: () => { renderBookmarks(); bookmarksModal.classList.add("show"); },
+    openHistory: () => { renderHistory(); historyModal.classList.add("show"); }
+  };
+
+  applyTheme(); syncUI(); createTab(); renderFab(); renderShortcuts();
+  if (!IS_APK) showToast("Floyii · мобильный режим");
+})();
+</script>
+</body>
+</html>
